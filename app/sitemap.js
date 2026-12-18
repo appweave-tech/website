@@ -49,8 +49,10 @@ export default async function sitemap() {
     staticRoutes.push({ url: `${baseUrl}/careers`, lastModified: STATIC_LAST_MODIFIED, changeFrequency: 'monthly', priority: 0.6 })
   }
 
+  /* Cross-posts canonicalise to the author's blog and noindexed posts ask not to
+     be indexed; listing either here would contradict the page's own tags. */
   const blogRoutes = posts.items
-    .filter((post) => post.slug)
+    .filter((post) => post.slug && !post.canonicalUrl && !post.noIndex)
     .map((post) => ({
       url: `${baseUrl}/blog/${post.slug}`,
       lastModified: post._updatedAt || post.publishedAt || STATIC_LAST_MODIFIED,

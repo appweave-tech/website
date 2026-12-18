@@ -1651,7 +1651,7 @@ footer {
 
 .post-author {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: 1rem;
   padding-top: 2rem;
   margin-top: 3.5rem;
@@ -1672,6 +1672,40 @@ footer {
 }
 
 .post-author-label {
+  font-size: var(--t-meta);
+  color: var(--text-muted);
+}
+
+.post-author-bio {
+  font-size: var(--t-meta);
+  color: var(--text-secondary);
+  line-height: 1.6;
+  max-width: var(--measure);
+  margin-top: 0.5rem;
+}
+
+.post-author-link,
+.post-original a {
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-thickness: 1px;
+  transition: color var(--dur-fast) var(--ease-out);
+}
+
+.post-author-link {
+  display: inline-block;
+  margin-top: 0.5rem;
+  font-size: var(--t-meta);
+}
+
+.post-author-link:hover,
+.post-original a:hover {
+  color: var(--accent-strong);
+}
+
+.post-original {
+  margin-top: 1rem;
   font-size: var(--t-meta);
   color: var(--text-muted);
 }

@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import Image from 'next/image'
 import { notFound } from 'next/navigation'
+import { postCanonical, hostLabel } from '@/lib/seo'
 import { client, postQuery, postSlugsQuery, urlFor } from '@/lib/sanity'
 import { PortableText } from '@portabletext/react'
 import { PageTransition } from '../../page-transition'
@@ -32,6 +33,23 @@ export async function generateStaticParams() {
   }
 }
 
+/* Every field in post.seo is an optional override; the fallbacks are the post's
+   own title, excerpt and cover so an author who ignores the SEO tab still ships
+   complete metadata. */
+function seoFields(post) {
+  const seo = post.seo || {}
+  const title = seo.metaTitle || post.title
+  /* Falling back to '' shipped an empty meta description, which is worse than
+     omitting the tag: Google reads it as a deliberate blank rather than picking
+     a snippet from the body. undefined omits the tag entirely. */
+  const description = seo.metaDescription || post.excerpt || undefined
+  const shareImage = seo.ogImage?.asset ? seo.ogImage : post.mainImage
+  const ogImage = shareImage ? urlFor(shareImage).width(1200).height(630).url() : undefined
+  const ogAlt = shareImage?.alt || post.title
+  const keywords = [seo.focusKeyword, ...(seo.keywords || [])].filter(Boolean)
+  return { title, description, ogImage, ogAlt, keywords, noIndex: seo.noIndex === true }
+}
+
 export async function generateMetadata({ params }) {
   const { slug } = await params
   const post = await getPost(slug)
@@ -40,34 +58,39 @@ export async function generateMetadata({ params }) {
     return { title: 'Post Not Found', robots: { index: false, follow: true } }
   }
 
-  const ogImage = post.mainImage ? urlFor(post.mainImage).width(1200).height(630).url() : undefined
-
-  /* Falling back to '' shipped an empty meta description, which is worse than
-     omitting the tag: Google reads it as a deliberate blank rather than picking
-     a snippet from the body. undefined omits the tag entirely. */
-  const description = post.excerpt || undefined
+  const { title, description, ogImage, ogAlt, keywords, noIndex } = seoFields(post)
+  const canonical = postCanonical(post, slug)
 
   return {
-    title: post.title,
+    title,
     description,
+    ...(keywords.length > 0 && { keywords }),
+    authors: post.author?.name
+      ? [{ name: post.author.name, ...(post.author.personalBlogUrl && { url: post.author.personalBlogUrl }) }]
+      : undefined,
     openGraph: {
-      title: post.title,
+      title,
       description,
-      url: `${baseUrl}/blog/${slug}`,
+      /* og:url follows the canonical so shares of a cross-posted article
+         consolidate on the author's original, as search does. */
+      url: canonical.url,
       type: 'article',
       publishedTime: post.publishedAt,
+      modifiedTime: post._updatedAt,
       authors: post.author?.name ? [post.author.name] : undefined,
-      ...(ogImage && { images: [{ url: ogImage, width: 1200, height: 630, alt: post.title }] }),
+      tags: post.categories?.filter(Boolean),
+      ...(ogImage && { images: [{ url: ogImage, width: 1200, height: 630, alt: ogAlt }] }),
     },
     twitter: {
       card: 'summary_large_image',
-      title: post.title,
+      title,
       description,
       ...(ogImage && { images: [ogImage] }),
     },
     alternates: {
-      canonical: `${baseUrl}/blog/${slug}`,
+      canonical: canonical.url,
     },
+    ...(noIndex && { robots: { index: false, follow: true } }),
   }
 }
 
@@ -133,23 +156,42 @@ export default async function PostPage({ params }) {
     notFound()
   }
 
+  const { description, ogImage, keywords } = seoFields(post)
+  const canonical = postCanonical(post, slug)
+  const author = post.author
+  const authorProfiles = [
+    author?.personalBlogUrl,
+    author?.social?.x,
+    author?.social?.linkedin,
+    author?.social?.github,
+  ].filter(Boolean)
+  const publisherLabel = post.originalPublisher || hostLabel(canonical.url)
+
   const articleSchema = {
     "@context": "https://schema.org",
-    "@type": "Article",
+    "@type": "BlogPosting",
     "headline": post.title,
-    "description": post.excerpt || '',
-    "image": post.mainImage ? urlFor(post.mainImage).width(1200).height(630).url() : undefined,
+    "description": description,
+    "image": ogImage,
     "datePublished": post.publishedAt,
-    "author": {
-      "@type": "Person",
-      "name": post.author?.name || 'AppWeave Labs',
-    },
+    "dateModified": post._updatedAt || post.publishedAt,
+    ...(keywords.length > 0 && { "keywords": keywords.join(', ') }),
+    "author": author?.name
+      ? {
+          "@type": "Person",
+          "name": author.name,
+          ...(author.personalBlogUrl && { "url": author.personalBlogUrl }),
+          ...(authorProfiles.length > 0 && { "sameAs": authorProfiles }),
+        }
+      : { "@type": "Organization", "name": 'AppWeave Labs', "url": baseUrl },
     "publisher": {
       "@type": "Organization",
       "name": "AppWeave Labs",
       "logo": { "@type": "ImageObject", "url": `${baseUrl}/logo-dark.svg` },
     },
-    "mainEntityOfPage": `${baseUrl}/blog/${slug}`,
+    "mainEntityOfPage": canonical.url,
+    /* For a cross-post, the original is the work this copy is based on. */
+    ...(canonical.isExternal && { "isBasedOn": canonical.url }),
   }
 
   const breadcrumbSchema = {
@@ -187,13 +229,21 @@ export default async function PostPage({ params }) {
               {post.excerpt && (
                 <p className="post-excerpt">{post.excerpt}</p>
               )}
+              {canonical.isExternal && (
+                <p className="post-original">
+                  Originally published on{' '}
+                  <a href={canonical.url} rel="noopener">
+                    {publisherLabel}
+                  </a>
+                </p>
+              )}
             </header>
 
             {post.mainImage && (
               <ViewTransition name={`post-cover-${slug}`} share="morph" default="none">
                 <Image
                   src={urlFor(post.mainImage).width(1600).height(800).url()}
-                  alt={post.title || 'Blog post image'}
+                  alt={post.mainImage.alt || post.title || 'Blog post image'}
                   width={1600}
                   height={800}
                   className="post-hero-image"
@@ -221,7 +271,13 @@ export default async function PostPage({ params }) {
                 )}
                 <div>
                   <div className="post-author-name">{post.author.name}</div>
-                  <div className="post-author-label">Author</div>
+                  <div className="post-author-label">{post.author.role || 'Author'}</div>
+                  {post.author.bio && <p className="post-author-bio">{post.author.bio}</p>}
+                  {post.author.personalBlogUrl && (
+                    <a className="post-author-link" href={post.author.personalBlogUrl} rel="author noopener">
+                      Read more on {hostLabel(post.author.personalBlogUrl)}
+                    </a>
+                  )}
                 </div>
               </div>
             )}
