@@ -2,6 +2,11 @@ import { fetchList, careersQuery } from '@/lib/sanity'
 import { buildOpenGraph } from '@/lib/seo'
 import { PageTransition } from '../page-transition'
 
+/* Content comes from Sanity. Without this the page is frozen at build time and a
+   publish in the Studio never reaches visitors until the next deploy. Regenerate
+   in the background at most every five minutes. */
+export const revalidate = 300
+
 // Distinguishes an outage from an empty list: the empty state makes a factual
 // claim ('nothing published') that would be false if the CMS is unreachable.
 // cache() means generateMetadata and the component share one Sanity request.
@@ -68,7 +73,7 @@ export default async function CareersPage() {
                 Something went wrong on our side, so this list may be incomplete. Try again in
                 a moment, or write to us directly and we&apos;ll tell you what we&apos;re hiring for.
               </p>
-              <a href="mailto:contact@appweave.tech" className="btn btn-secondary">
+              <a href="mailto:careers@appweave.tech" className="btn btn-secondary">
                 Email us instead
               </a>
             </div>
@@ -109,7 +114,7 @@ export default async function CareersPage() {
                   )}
                   {/* No per-role detail route exists yet, so applications go straight to email */}
                   <a
-                    href={`mailto:contact@appweave.tech?subject=${encodeURIComponent(`Application: ${job.title}`)}`}
+                    href={`mailto:${job.applyEmail || 'careers@appweave.tech'}?subject=${encodeURIComponent(`Application: ${job.title}`)}`}
                     className="card-cta"
                   >
                     Apply for this role
@@ -125,7 +130,7 @@ export default async function CareersPage() {
                 We hire in bursts, and between them this list is genuinely empty. If you think
                 you would be a fit anyway, write to us and tell us what you want to build.
               </p>
-              <a href="mailto:contact@appweave.tech" className="btn btn-secondary">
+              <a href="mailto:careers@appweave.tech" className="btn btn-secondary">
                 Send us a note
               </a>
             </div>

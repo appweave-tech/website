@@ -5,6 +5,11 @@ import { buildOpenGraph } from '@/lib/seo'
 import { PageTransition } from '../page-transition'
 import { ViewTransition } from 'react'
 
+/* Content comes from Sanity. Without this the page is frozen at build time and a
+   publish in the Studio never reaches visitors until the next deploy. Regenerate
+   in the background at most every five minutes. */
+export const revalidate = 300
+
 // Distinguishes an outage from an empty list: the empty state makes a factual
 // claim ('nothing published') that would be false if the CMS is unreachable.
 // cache() means generateMetadata and the component share one Sanity request.
@@ -40,6 +45,10 @@ export async function generateMetadata() {
     title: TITLE,
     description: DESCRIPTION,
     openGraph: buildOpenGraph({ title: TITLE, description: DESCRIPTION, path: '/blog' }),
+    alternates: {
+      canonical: '/blog',
+      types: { 'application/rss+xml': [{ url: '/blog/rss.xml', title: 'AppWeave Labs blog' }] },
+    },
     ...(isEmpty && { robots: { index: false, follow: true } }),
   }
 }

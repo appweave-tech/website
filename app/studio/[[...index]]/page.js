@@ -1,9 +1,19 @@
-'use client'
+import { redirect } from 'next/navigation'
+import { getSession } from '@/lib/auth/session'
+import { hasStudioAccess } from '@/lib/auth/roles'
+import StudioClient from './StudioClient'
 
-import { NextStudio } from 'next-sanity/studio'
-import config from '../../../sanity.config'
+/* Sign-in happens here, on the server, before any Studio code loads: no Zitadel
+   session means a redirect to Zitadel, and a session without a Studio role
+   gets the access-denied page instead of the CMS. */
+export default async function StudioPage({ params }) {
+  const session = await getSession()
+  if (!session) {
+    const { index = [] } = await params
+    const returnTo = `/studio${index.length ? `/${index.map(encodeURIComponent).join('/')}` : ''}`
+    redirect(`/api/auth/login?returnTo=${encodeURIComponent(returnTo)}`)
+  }
+  if (!hasStudioAccess(session.roles)) redirect('/studio/denied')
 
-export default function StudioPage() {
-  //  Supports the same config as `Sanity Studio` v3
-  return <NextStudio config={config} />
+  return <StudioClient />
 }

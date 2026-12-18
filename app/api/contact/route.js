@@ -66,7 +66,7 @@ export async function POST(request) {
   if (!writeClient) {
     // Misconfiguration, not visitor error. Say so plainly rather than pretending
     // the message was received.
-    console.error('[contact] SANITY_API_WRITE_TOKEN is not set; submission was not stored')
+    console.error('[contact] SANITY_STUDIO_TOKEN is not set; submission was not stored')
     return Response.json({ ok: false, reason: 'unconfigured' }, { status: 503 })
   }
 

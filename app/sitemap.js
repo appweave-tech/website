@@ -1,5 +1,10 @@
 import { fetchList, postSlugsQuery, productSlugsQuery, careersQuery } from '@/lib/sanity'
 
+/* Content comes from Sanity. Without this the page is frozen at build time and a
+   publish in the Studio never reaches visitors until the next deploy. Regenerate
+   in the background at most every five minutes. */
+export const revalidate = 300
+
 const baseUrl = 'https://appweave.tech'
 
 /* Static routes carry a fixed date rather than new Date(). Stamping every URL
@@ -44,8 +49,10 @@ export default async function sitemap() {
     staticRoutes.push({ url: `${baseUrl}/careers`, lastModified: STATIC_LAST_MODIFIED, changeFrequency: 'monthly', priority: 0.6 })
   }
 
+  /* Cross-posts canonicalise to the author's blog and noindexed posts ask not to
+     be indexed; listing either here would contradict the page's own tags. */
   const blogRoutes = posts.items
-    .filter((post) => post.slug)
+    .filter((post) => post.slug && !post.canonicalUrl && !post.noIndex)
     .map((post) => ({
       url: `${baseUrl}/blog/${post.slug}`,
       lastModified: post._updatedAt || post.publishedAt || STATIC_LAST_MODIFIED,
