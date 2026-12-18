@@ -1,4 +1,6 @@
-import { useDocumentOperation } from 'sanity'
+/* Studio 7 moved this hook to an internal entry that can change in any release,
+   with no public replacement yet. Check publishing after every sanity update. */
+import { useDocumentOperation } from 'sanity/_dangerously_use_private_internals_that_do_not_follow_semver/lazy'
 
 /* Every Studio user shares one Sanity robot token, so Sanity's own history
    cannot tell people apart. Publishing stamps the Zitadel identity on the

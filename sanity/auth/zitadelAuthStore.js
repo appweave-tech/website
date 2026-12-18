@@ -23,7 +23,7 @@ export function createZitadelAuthStore({ projectId, dataset, token, user }) {
 
   const state = from(
     client
-      .request({ uri: '/users/me', tag: 'users.get-current' })
+      .request({ url: '/users/me', tag: 'users.get-current' })
       .then((me) =>
         me?.id
           ? {

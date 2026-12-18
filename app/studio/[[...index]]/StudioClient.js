@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useMemo, useState } from 'react'
+import { Suspense, useEffect, useMemo, useState } from 'react'
 import { NextStudio } from 'next-sanity/studio'
 import { createStudioConfig } from '../../../sanity/studioConfig'
 
@@ -42,18 +42,20 @@ export default function StudioClient() {
       </div>
     )
   }
-  if (!config) {
-    return (
-      <div style={{ padding: '4rem 1.5rem', textAlign: 'center' }} aria-busy="true">
-        Loading Studio…
-      </div>
-    )
-  }
+  const loading = (
+    <div style={{ padding: '4rem 1.5rem', textAlign: 'center' }} aria-busy="true">
+      Loading Studio…
+    </div>
+  )
+  if (!config) return loading
   /* .studio-shell tells globals.css to drop the site's fixed header, footer and
      skip link, which otherwise show through behind the Studio's own top bar. */
   return (
     <div className="studio-shell">
-      <NextStudio config={config} />
+      {/* Studio 7 suspends while it loads. */}
+      <Suspense fallback={loading}>
+        <NextStudio config={config} />
+      </Suspense>
     </div>
   )
 }
