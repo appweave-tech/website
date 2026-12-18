@@ -150,6 +150,16 @@ function Voice({ testimonial, isOpen }) {
         )}
         <blockquote className="voice-quote">{testimonial.quote}</blockquote>
         <figcaption className="voice-cite">
+          {/* Decorative: the author's name is written right below. */}
+          {testimonial.authorPhoto?.asset && (
+            <Image
+              src={urlFor(testimonial.authorPhoto).width(96).height(96).fit('crop').url()}
+              alt=""
+              width={48}
+              height={48}
+              className="voice-photo"
+            />
+          )}
           {isNext ? (
             /* Weight, not colour: the slice is already the accent fill, so a
                coloured word would have to fight its own background. */
