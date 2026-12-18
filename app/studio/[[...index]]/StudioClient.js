@@ -49,5 +49,11 @@ export default function StudioClient() {
       </div>
     )
   }
-  return <NextStudio config={config} />
+  /* .studio-shell tells globals.css to drop the site's fixed header, footer and
+     skip link, which otherwise show through behind the Studio's own top bar. */
+  return (
+    <div className="studio-shell">
+      <NextStudio config={config} />
+    </div>
+  )
 }
