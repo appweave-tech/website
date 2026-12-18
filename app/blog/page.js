@@ -40,6 +40,10 @@ export async function generateMetadata() {
     title: TITLE,
     description: DESCRIPTION,
     openGraph: buildOpenGraph({ title: TITLE, description: DESCRIPTION, path: '/blog' }),
+    alternates: {
+      canonical: '/blog',
+      types: { 'application/rss+xml': [{ url: '/blog/rss.xml', title: 'AppWeave Labs blog' }] },
+    },
     ...(isEmpty && { robots: { index: false, follow: true } }),
   }
 }

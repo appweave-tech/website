@@ -8,6 +8,7 @@ import code from './code'
 import service from './service'
 import contactSubmission from './contactSubmission'
 import testimonial from './testimonial'
+import seo from './seo'
 
 export const schemaTypes = [
   post,
@@ -20,4 +21,5 @@ export const schemaTypes = [
   service,
   contactSubmission,
   testimonial,
+  seo,
 ]
