@@ -3479,3 +3479,18 @@ button,
     grid-template-columns: 1fr;
   }
 }
+
+/* The Studio renders inside the root layout, so the site's fixed nav would sit
+   on top of (and show through behind) the Studio's own navbar. Hide the site
+   chrome whenever the Studio is mounted. */
+body:has(.studio-shell) > #nav,
+body:has(.studio-shell) > footer,
+body:has(.studio-shell) > .skip-link {
+  display: none;
+}
+
+.studio-shell {
+  position: fixed;
+  inset: 0;
+  z-index: calc(var(--z-nav) + 1);
+}
