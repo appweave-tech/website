@@ -6,6 +6,11 @@ import { PortableText } from '@portabletext/react'
 import { PageTransition } from '../../page-transition'
 import { ViewTransition } from 'react'
 
+/* Content comes from Sanity. Without this the page is frozen at build time and a
+   publish in the Studio never reaches visitors until the next deploy. Regenerate
+   in the background at most every five minutes. */
+export const revalidate = 300
+
 const baseUrl = 'https://appweave.tech'
 
 async function getPost(slug) {

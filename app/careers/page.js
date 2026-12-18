@@ -2,6 +2,11 @@ import { fetchList, careersQuery } from '@/lib/sanity'
 import { buildOpenGraph } from '@/lib/seo'
 import { PageTransition } from '../page-transition'
 
+/* Content comes from Sanity. Without this the page is frozen at build time and a
+   publish in the Studio never reaches visitors until the next deploy. Regenerate
+   in the background at most every five minutes. */
+export const revalidate = 300
+
 // Distinguishes an outage from an empty list: the empty state makes a factual
 // claim ('nothing published') that would be false if the CMS is unreachable.
 // cache() means generateMetadata and the component share one Sanity request.

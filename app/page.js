@@ -9,6 +9,11 @@ import {
 } from '@/lib/sanity'
 import { PageTransition } from './page-transition'
 
+/* Content comes from Sanity. Without this the page is frozen at build time and a
+   publish in the Studio never reaches visitors until the next deploy. Regenerate
+   in the background at most every five minutes. */
+export const revalidate = 300
+
 /* Each fetch reports failure separately so a single outage degrades one section
    rather than emptying the page. */
 async function fetchOrEmpty(query, label) {
@@ -108,12 +113,6 @@ function ServiceCard({ service, index }) {
   )
 }
 
-/* Reserved slices keep the accordion at four across, matching the layout the
-   section was designed for, without attributing invented words to anyone. */
-const RESERVED_VOICES = [
-  { _id: 'reserved-3', clientName: 'Third client', quote: 'Reserved for a third client quote.', reserved: true },
-]
-
 /* The closing slice is an invitation, not a quote, so it carries no pending
    state: nothing here is waiting on the CMS. It is the row's one accent surface,
    the same role .bento-card--accent plays in the services grid. */
@@ -121,22 +120,6 @@ const NEXT_VOICE = {
   _id: 'voice-next',
   quote: 'Three real quotes will carry this page further than any effect on it.',
   next: true,
-}
-
-/* Until quotes are entered in Sanity the section still renders, built from the
-   clients we do have and marked pending, so the slot is visibly awaiting real
-   words rather than silently missing. */
-function pendingVoices(clients) {
-  const fromClients = clients.slice(0, 2).map((c) => ({
-    _id: c._id,
-    clientName: c.name,
-    clientLogo: c.logo,
-    quote: `Quote pending. Replace with a real sentence from ${c.name}.`,
-    authorName: 'Name and role pending',
-    pending: true,
-  }))
-
-  return [...fromClients, ...RESERVED_VOICES.map((v) => ({ ...v, pending: true }))]
 }
 
 function Voice({ testimonial, isOpen }) {
@@ -196,11 +179,11 @@ export default async function HomePage() {
 
   const bentoTiles = services.slice(0, BENTO_SPANS.length)
   const showClosingStrip = bentoTiles.length === BENTO_SPANS.length
-  /* The invitation closes the row whether the quotes are real or still pending. */
-  const voices = [
-    ...(testimonials.length > 0 ? testimonials : pendingVoices(clients)),
-    NEXT_VOICE,
-  ]
+  /* The section only renders once Sanity holds at least one real quote. Until
+     then it stays out entirely: placeholder slices ("Quote pending") read to a
+     visitor as unfinished copy, not as a slot awaiting words. The invitation
+     closes the row once real quotes exist. */
+  const voices = testimonials.length > 0 ? [...testimonials, NEXT_VOICE] : []
   // The second slice sits open at rest so the accordion reads without a pointer.
   const openVoiceIndex = voices.length > 1 ? 1 : 0
 
@@ -356,8 +339,7 @@ export default async function HomePage() {
           </div>
         </section>
 
-        {/* Testimonials. Falls back to pending slices built from real clients, so
-            the section holds its place without inventing quotes. */}
+        {/* Testimonials. Hidden until Sanity has at least one real quote. */}
         {voices.length > 0 && (
           <section id="voices" className="section section--tint" suppressHydrationWarning>
             <div className="section-container">
@@ -382,7 +364,13 @@ export default async function HomePage() {
         {/* Untinted on purpose: the voices section above is tinted, and two tinted
             sections in a row erase the boundary between them. Returning to the page
             ground also lets the closing display title read as a settle. */}
-        <section id="contact" className="section" suppressHydrationWarning>
+        {/* When the voices section is hidden, the untinted process section sits
+            directly above, so contact takes the tint to keep the alternation. */}
+        <section
+          id="contact"
+          className={`section${voices.length > 0 ? '' : ' section--tint'}`}
+          suppressHydrationWarning
+        >
           <div className="section-container">
             <div className="section-header">
               <h2 className="section-title section-title--display">Have a <span className="mark">project</span> in mind?</h2>
