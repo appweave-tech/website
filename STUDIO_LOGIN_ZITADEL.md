@@ -40,9 +40,10 @@ Anyone signed in without one of these roles gets a "No Studio access" page.
 
 ## Sanity setup
 
-1. The Studio uses the same `SANITY_API_WRITE_TOKEN` as the contact form. It
-   must have the **Editor** permission (sanity.io/manage → project sj9s9yqt →
-   API → Tokens).
+1. `SANITY_STUDIO_TOKEN` is the site's single Sanity token: the Studio and the
+   contact form both use it. It must have the **Editor** permission
+   (sanity.io/manage → project sj9s9yqt → API → Tokens). It replaces the old
+   `SANITY_API_WRITE_TOKEN`, which is no longer read.
 2. API → CORS origins: `https://appweave.tech` must be listed (it already is if
    the Studio worked before).
 
@@ -56,7 +57,7 @@ Anyone signed in without one of these roles gets a "No Studio access" page.
 | `ZITADEL_PROJECT_ID`     | Only if the app is in a different project from the roles      |
 | `AUTH_SECRET`            | 32+ random characters, e.g. `openssl rand -hex 32`            |
 | `AUTH_URL`               | `https://appweave.tech` (keeps the redirect URI exact)        |
-| `SANITY_API_WRITE_TOKEN` | Already set for the contact form; needs Editor permission      |
+| `SANITY_STUDIO_TOKEN`    | Editor token, used by the Studio and the contact form          |
 
 Sessions last 8 hours. Signing out of the Studio also signs out of Zitadel.
 
@@ -64,7 +65,7 @@ Sessions last 8 hours. Signing out of the Studio also signs out of Zitadel.
 
 Anyone who can reach the Studio can read the Editor token from the browser.
 If someone leaves or the token is exposed, delete it in sanity.io/manage,
-create a new one, and update `SANITY_API_WRITE_TOKEN`. Because the contact
+create a new one, and update `SANITY_STUDIO_TOKEN`. Because the contact
 form uses the same token, it changes for both at once.
 
 `npm run studio` (the standalone Studio on port 3333) still uses Sanity's own
