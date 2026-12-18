@@ -172,7 +172,9 @@ export default async function ProductPage({ params }) {
 
           <header className="detail-header">
             <div className="detail-id">
-              {product.icon ? (
+              {/* No placeholder tile when a product has no icon: a lone letter read as a
+                  broken image and pushed the title off the page's left edge. */}
+              {product.icon && (
                 <Image
                   src={urlFor(product.icon).width(144).height(144).url()}
                   alt=""
@@ -180,10 +182,6 @@ export default async function ProductPage({ params }) {
                   height={72}
                   className="detail-mark"
                 />
-              ) : (
-                <span className="detail-mark detail-mark--fallback" aria-hidden="true">
-                  {product.name?.charAt(0) || 'P'}
-                </span>
               )}
 
               <div className="detail-id-text">
@@ -234,19 +232,29 @@ export default async function ProductPage({ params }) {
             </div>
           </header>
 
-          {product.heroImage && (
-            <div className="detail-hero">
-              <ViewTransition name={`product-hero-${slug}`} share="morph" default="none">
-                <Image
-                  src={urlFor(product.heroImage).width(1200).height(600).url()}
-                  alt={`${product.name} interface`}
-                  width={1200}
-                  height={600}
-                  priority
-                />
-              </ViewTransition>
-            </div>
-          )}
+          {product.heroImage && (() => {
+            /* Render the hero at its own aspect ratio instead of a fixed 2:1 crop,
+               so square or tall product shots are not cut in half. Very tall images
+               are capped at 4:3 and cropped from the centre. */
+            const dims = product.heroDims
+            const ratio = dims?.width && dims?.height ? Math.max(dims.width / dims.height, 4 / 3) : 2
+            const w = 1200
+            const h = Math.round(w / ratio)
+            return (
+              <div className="detail-hero">
+                <ViewTransition name={`product-hero-${slug}`} share="morph" default="none">
+                  <Image
+                    src={urlFor(product.heroImage).width(w).height(h).url()}
+                    alt={`${product.name} interface`}
+                    width={w}
+                    height={h}
+                    sizes="(max-width: 1000px) 100vw, 1000px"
+                    priority
+                  />
+                </ViewTransition>
+              </div>
+            )
+          })()}
 
           {product.description && (
             <section className="detail-section">
