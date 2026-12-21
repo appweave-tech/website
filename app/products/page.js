@@ -1,6 +1,6 @@
 import Link from 'next/link'
 import Image from 'next/image'
-import { fetchList, productsQuery, urlFor } from '@/lib/sanity'
+import { fetchList, productsQuery, productCategoryLabel, urlFor } from '@/lib/sanity'
 import { buildOpenGraph } from '@/lib/seo'
 import { PageTransition } from '../page-transition'
 import { ViewTransition } from 'react'
@@ -131,7 +131,7 @@ export default async function ProductsPage() {
                           {status.label}
                         </span>
                         {product.category && (
-                          <span className="badge">{product.category}</span>
+                          <span className="badge">{productCategoryLabel(product.category)}</span>
                         )}
                       </div>
 
