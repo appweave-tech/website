@@ -38,15 +38,15 @@ const BENTO_SPANS = ['bento-card--lead', 'bento-card--accent bento-card--wide', 
    `chips` renders as pills (lead tile), `items` as a ruled list (tall tiles). */
 const SERVICE_CAPABILITIES = {
   'Full-Stack Development': {
-    chips: ['React', 'Next.js', 'React Native', 'SaaS platforms', 'Marketplaces'],
+    chips: ['React', 'Next.js', 'React Native', 'SaaS Platforms', 'Marketplaces'],
   },
   'Data & Analytics': {
-    items: ['ETL pipelines', 'Data warehousing', 'Predictive modeling', 'Visualization dashboards'],
+    items: ['ETL Pipelines', 'Data Warehousing', 'Predictive Modeling', 'Visualization Dashboards'],
     note: 'From infrastructure to insight.',
   },
   'Fractional CTO': {
-    items: ['Architecture review', 'Team scaling', 'Vendor selection', 'Technical due diligence'],
-    note: 'Senior judgement, without the full-time hire.',
+    items: ['Architecture Review', 'Team Scaling', 'Vendor Selection', 'Technical Due Diligence'],
+    note: 'Senior judgement, not headcount.',
   },
 }
 
@@ -113,15 +113,6 @@ function ServiceCard({ service, index }) {
   )
 }
 
-/* The closing slice is an invitation, not a quote, so it carries no pending
-   state: nothing here is waiting on the CMS. It is the row's one accent surface,
-   the same role .bento-card--accent plays in the services grid. */
-const NEXT_VOICE = {
-  _id: 'voice-next',
-  quote: 'Three real quotes will carry this page further than any effect on it.',
-  next: true,
-}
-
 function Voice({ testimonial, isOpen }) {
   const isNext = testimonial.next
 
@@ -181,9 +172,8 @@ export default async function HomePage() {
   const showClosingStrip = bentoTiles.length === BENTO_SPANS.length
   /* The section only renders once Sanity holds at least one real quote. Until
      then it stays out entirely: placeholder slices ("Quote pending") read to a
-     visitor as unfinished copy, not as a slot awaiting words. The invitation
-     closes the row once real quotes exist. */
-  const voices = testimonials.length > 0 ? [...testimonials, NEXT_VOICE] : []
+     visitor as unfinished copy, not as a slot awaiting words. */
+  const voices = testimonials
   // The second slice sits open at rest so the accordion reads without a pointer.
   const openVoiceIndex = voices.length > 1 ? 1 : 0
 

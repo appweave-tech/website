@@ -1,7 +1,7 @@
 import Link from 'next/link'
 import Image from 'next/image'
 import { notFound } from 'next/navigation'
-import { client, productQuery, productSlugsQuery, urlFor } from '@/lib/sanity'
+import { client, productQuery, productSlugsQuery, productCategoryLabel, urlFor } from '@/lib/sanity'
 import { PageTransition } from '../../page-transition'
 import { ViewTransition } from 'react'
 
@@ -192,7 +192,7 @@ export default async function ProductPage({ params }) {
                     <span className="badge-dot" aria-hidden="true" />
                     {status.label}
                   </span>
-                  {product.category && <span className="badge">{product.category}</span>}
+                  {product.category && <span className="badge">{productCategoryLabel(product.category)}</span>}
                 </div>
                 <h1 className="detail-title">{product.name}</h1>
                 {product.tagline && <p className="detail-tagline">{product.tagline}</p>}
