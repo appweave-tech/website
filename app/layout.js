@@ -47,7 +47,7 @@ export const metadata = {
   alternates: {
     // './' resolves against the current pathname, so every route self-canonicals.
     // An absolute URL here is inherited verbatim by every page that does not set
-    // its own `alternates`, which pointed /about, /blog, /products, /careers,
+    // its own `alternates`, which pointed /about, /blog, /careers,
     // /privacy and /terms at the homepage and told Google they were duplicates.
     canonical: './',
   },
@@ -122,7 +122,7 @@ export default function RootLayout({ children }) {
             <div className="nav-links" id="navLinks">
               <Link href="/about">About</Link>
               <Link href="/careers">Careers</Link>
-              <Link href="/products">Products</Link>
+              <Link href="/#products">Products</Link>
               <Link href="/blog">Blog</Link>
               <ThemeToggle />
               <Link href="/contact" className="nav-cta">Get in touch</Link>
@@ -202,6 +202,9 @@ export default function RootLayout({ children }) {
                   var path = location.pathname;
                   links.forEach(function(link) {
                     var href = link.getAttribute('href');
+                    // Products lives on the home page, but its detail pages still sit
+                    // under /products/, and should light up the same link.
+                    if (href === '/#products') href = '/products/';
                     if (href === path || (href !== '/' && path.startsWith(href))) {
                       link.classList.add('nav-active');
                     } else {

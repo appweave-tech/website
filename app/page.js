@@ -74,9 +74,6 @@ const VALUES = [
   },
 ]
 
-/* One full row on desktop. The rest live on /products. */
-const HOME_PRODUCT_LIMIT = 3
-
 function ArrowRight() {
   return (
     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -319,24 +316,17 @@ export default async function HomePage() {
           <section id="products" className="section" suppressHydrationWarning>
             <div className="section-container">
               <div className="section-header">
-                <h2 className="section-title">Products we <span className="mark">run</span> ourselves</h2>
+                <h2 className="section-title">Things we built for <span className="mark">ourselves</span></h2>
                 <p className="section-lede">
-                  We don&apos;t only build for clients. These are our own, designed, shipped, and
-                  maintained by the same team.
+                  We don&apos;t only build for clients. These are the products we run, maintain, and
+                  depend on ourselves.
                 </p>
               </div>
 
               <div className="product-grid" suppressHydrationWarning>
-                {products.slice(0, HOME_PRODUCT_LIMIT).map((product) => (
-                  <ProductCard key={product._id} product={product} heading="h3" />
+                {products.map((product) => (
+                  <ProductCard key={product._id} product={product} />
                 ))}
-              </div>
-
-              <div className="section-more">
-                <Link href="/products" className="link-inline">
-                  See all products
-                  <ArrowRight />
-                </Link>
               </div>
             </div>
           </section>

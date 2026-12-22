@@ -21,10 +21,7 @@ const platformLabels = {
   'desktop': 'Desktop',
 }
 
-/* Shared by /products and the home page's products section. `heading` keeps the
-   document outline right in both: h2 under the /products h1, h3 under the home
-   section's h2. */
-export function ProductCard({ product, heading: Heading = 'h2', priority = false }) {
+export function ProductCard({ product }) {
   const status = statusMeta[product.status] || statusMeta['live']
 
   return (
@@ -44,7 +41,6 @@ export function ProductCard({ product, heading: Heading = 'h2', priority = false
               width={800}
               height={450}
               className="product-media-img"
-              priority={priority}
             />
           </ViewTransition>
         ) : product.icon ? (
@@ -73,7 +69,7 @@ export function ProductCard({ product, heading: Heading = 'h2', priority = false
           )}
         </div>
 
-        <Heading className="product-name">{product.name}</Heading>
+        <h3 className="product-name">{product.name}</h3>
         {product.tagline && <p className="card-body">{product.tagline}</p>}
 
         {product.platforms?.length > 0 && (

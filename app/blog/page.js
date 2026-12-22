@@ -127,7 +127,7 @@ export default async function BlogPage() {
                 Something went wrong on our side, so this list may be incomplete. Try again in
                 a moment, or take a look at what we&apos;ve shipped instead.
               </p>
-              <Link href="/products" className="btn btn-secondary">
+              <Link href="/#products" className="btn btn-secondary">
                 Browse our products
               </Link>
             </div>
@@ -145,7 +145,7 @@ export default async function BlogPage() {
                 We write up the things we learn while building. Nothing is live yet. In the
                 meantime, take a look at what we&apos;ve shipped.
               </p>
-              <Link href="/products" className="btn btn-secondary">
+              <Link href="/#products" className="btn btn-secondary">
                 Browse our products
               </Link>
             </div>

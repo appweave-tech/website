@@ -145,7 +145,7 @@ export default async function ProductPage({ params }) {
     "@type": "BreadcrumbList",
     "itemListElement": [
       { "@type": "ListItem", "position": 1, "name": "Home", "item": baseUrl },
-      { "@type": "ListItem", "position": 2, "name": "Products", "item": `${baseUrl}/products` },
+      { "@type": "ListItem", "position": 2, "name": "Products", "item": `${baseUrl}/#products` },
       { "@type": "ListItem", "position": 3, "name": product.name, "item": `${baseUrl}/products/${slug}` },
     ],
   }
@@ -163,7 +163,7 @@ export default async function ProductPage({ params }) {
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(productSchema).replace(/</g, '\\u003c') }} />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema).replace(/</g, '\\u003c') }} />
         <div className="detail-container">
-          <Link href="/products" className="back-link" transitionTypes={['nav-back']}>
+          <Link href="/#products" className="back-link" transitionTypes={['nav-back']}>
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
               <path d="M19 12H5M11 6l-6 6 6 6" />
             </svg>
