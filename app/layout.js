@@ -2,6 +2,7 @@ import './globals.css'
 import Link from 'next/link'
 import { JetBrains_Mono } from 'next/font/google'
 import { GoogleAnalytics } from '@next/third-parties/google'
+import { NavActiveSync } from './nav-active-sync'
 
 // Sans and display are Satoshi, self-hosted from /public/fonts and declared as
 // @font-face in globals.css. The mono face is the only one that has to be
@@ -122,11 +123,11 @@ export default function RootLayout({ children }) {
             <div className="nav-links" id="navLinks">
               <Link href="/about">About</Link>
               <Link href="/careers">Careers</Link>
-              <Link href="/#products">Products</Link>
               <Link href="/blog">Blog</Link>
               <ThemeToggle />
               <Link href="/contact" className="nav-cta">Get in touch</Link>
             </div>
+            <NavActiveSync />
             <button
               className="hamburger"
               id="hamburger"
@@ -202,9 +203,6 @@ export default function RootLayout({ children }) {
                   var path = location.pathname;
                   links.forEach(function(link) {
                     var href = link.getAttribute('href');
-                    // Products lives on the home page, but its detail pages still sit
-                    // under /products/, and should light up the same link.
-                    if (href === '/#products') href = '/products/';
                     if (href === path || (href !== '/' && path.startsWith(href))) {
                       link.classList.add('nav-active');
                     } else {
@@ -449,6 +447,9 @@ export default function RootLayout({ children }) {
                 });
 
                 ready(updateActiveNav);
+                // Next.js Link navigations change the URL without a popstate, so
+                // NavActiveSync calls this after every route change.
+                window.__updateActiveNav = updateActiveNav;
                 window.addEventListener('popstate', updateActiveNav);
               })();
             `,

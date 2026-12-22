@@ -26,9 +26,11 @@ export default function TermsOfService() {
           </Link>
 
           <h1 className="doc-title">Terms of service</h1>
-          <p className="doc-updated">Last updated: March 2026</p>
+          <p className="doc-updated">Last updated: December 2026</p>
 
           <div className="doc-body">
+            <p>These terms apply to your use of appweave.tech, operated by AppWeave Labs Pvt Ltd (CIN U62099KA2024PTC185497), registered office Unit 101, Oxford Towers, 139 HAL Old Airport Road, Bengaluru, Karnataka 560008.</p>
+
             <h2>Services</h2>
             <p>AppWeave Labs Pvt Ltd provides software development, consulting, and related technology services. All engagements are governed by individual service agreements signed between the parties.</p>
 
@@ -38,8 +40,14 @@ export default function TermsOfService() {
             <h2>Intellectual property</h2>
             <p>All content on this website, including text, graphics, logos, and code, is the property of AppWeave Labs Pvt Ltd unless otherwise stated. You may not reproduce or distribute any content without written permission.</p>
 
+            <h2>Our products and other sites</h2>
+            <p>This site links to products we run, such as Spoolfox, Certifico and Portable Monitor, and to third-party sites. Those products and sites have their own terms and privacy policies, which apply when you use them. We are not responsible for the content of third-party sites.</p>
+
             <h2>Limitation of liability</h2>
             <p>AppWeave Labs shall not be liable for any indirect, incidental, or consequential damages arising from the use of this website or our services beyond what is covered in individual service agreements.</p>
+
+            <h2>Changes</h2>
+            <p>We may update these terms from time to time. The date at the top shows when they last changed.</p>
 
             <h2>Governing law</h2>
             <p>These terms are governed by the laws of India. Any disputes shall be subject to the exclusive jurisdiction of the courts in Bengaluru, Karnataka.</p>
