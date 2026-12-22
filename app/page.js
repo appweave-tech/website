@@ -3,11 +3,13 @@ import Image from 'next/image'
 import {
   client,
   clientsQuery,
+  productsQuery,
   servicesQuery,
   testimonialsQuery,
   urlFor,
 } from '@/lib/sanity'
 import { PageTransition } from './page-transition'
+import { ProductCard } from './product-card'
 
 /* Content comes from Sanity. Without this the page is frozen at build time and a
    publish in the Studio never reaches visitors until the next deploy. Regenerate
@@ -71,6 +73,9 @@ const VALUES = [
     body: 'We learn, experiment, and evolve.',
   },
 ]
+
+/* One full row on desktop. The rest live on /products. */
+const HOME_PRODUCT_LIMIT = 3
 
 function ArrowRight() {
   return (
@@ -162,8 +167,9 @@ function Voice({ testimonial, isOpen }) {
 }
 
 export default async function HomePage() {
-  const [clients, services, testimonials] = await Promise.all([
+  const [clients, products, services, testimonials] = await Promise.all([
     fetchOrEmpty(clientsQuery, 'clients'),
+    fetchOrEmpty(productsQuery, 'products'),
     fetchOrEmpty(servicesQuery, 'services'),
     fetchOrEmpty(testimonialsQuery, 'testimonials'),
   ])
@@ -176,6 +182,13 @@ export default async function HomePage() {
   const voices = testimonials
   // The second slice sits open at rest so the accordion reads without a pointer.
   const openVoiceIndex = voices.length > 1 ? 1 : 0
+
+  /* Tinted and untinted sections alternate down the page. Products and voices
+     both drop out when Sanity has nothing for them, so the sections below
+     take their ground from what actually rendered above. */
+  const hasProducts = products.length > 0
+  const hasVoices = voices.length > 0
+  const ground = (tinted) => (tinted ? 'section section--tint' : 'section')
 
   return (
     <PageTransition>
@@ -301,8 +314,36 @@ export default async function HomePage() {
           </section>
         )}
 
+        {/* Products */}
+        {hasProducts && (
+          <section id="products" className="section" suppressHydrationWarning>
+            <div className="section-container">
+              <div className="section-header">
+                <h2 className="section-title">Products we <span className="mark">run</span> ourselves</h2>
+                <p className="section-lede">
+                  We don&apos;t only build for clients. These are our own, designed, shipped, and
+                  maintained by the same team.
+                </p>
+              </div>
+
+              <div className="product-grid" suppressHydrationWarning>
+                {products.slice(0, HOME_PRODUCT_LIMIT).map((product) => (
+                  <ProductCard key={product._id} product={product} heading="h3" />
+                ))}
+              </div>
+
+              <div className="section-more">
+                <Link href="/products" className="link-inline">
+                  See all products
+                  <ArrowRight />
+                </Link>
+              </div>
+            </div>
+          </section>
+        )}
+
         {/* Process */}
-        <section id="process" className="section" suppressHydrationWarning>
+        <section id="process" className={ground(hasProducts)} suppressHydrationWarning>
           <div className="section-container">
             <div className="process-grid">
               <div className="section-header">
@@ -330,8 +371,8 @@ export default async function HomePage() {
         </section>
 
         {/* Testimonials. Hidden until Sanity has at least one real quote. */}
-        {voices.length > 0 && (
-          <section id="voices" className="section section--tint" suppressHydrationWarning>
+        {hasVoices && (
+          <section id="voices" className={ground(!hasProducts)} suppressHydrationWarning>
             <div className="section-container">
               <div className="section-header">
                 <h2 className="section-title">In our clients&rsquo; own <span className="mark">words</span></h2>
@@ -351,14 +392,9 @@ export default async function HomePage() {
         )}
 
         {/* Contact */}
-        {/* Untinted on purpose: the voices section above is tinted, and two tinted
-            sections in a row erase the boundary between them. Returning to the page
-            ground also lets the closing display title read as a settle. */}
-        {/* When the voices section is hidden, the untinted process section sits
-            directly above, so contact takes the tint to keep the alternation. */}
         <section
           id="contact"
-          className={`section${voices.length > 0 ? '' : ' section--tint'}`}
+          className={ground(hasProducts === hasVoices)}
           suppressHydrationWarning
         >
           <div className="section-container">

@@ -1,9 +1,8 @@
 import Link from 'next/link'
-import Image from 'next/image'
-import { fetchList, productsQuery, productCategoryLabel, urlFor } from '@/lib/sanity'
+import { fetchList, productsQuery } from '@/lib/sanity'
 import { buildOpenGraph } from '@/lib/seo'
 import { PageTransition } from '../page-transition'
-import { ViewTransition } from 'react'
+import { ProductCard } from '../product-card'
 
 /* Content comes from Sanity. Without this the page is frozen at build time and a
    publish in the Studio never reaches visitors until the next deploy. Regenerate
@@ -15,24 +14,6 @@ export const revalidate = 300
 // cache() means generateMetadata and the component share one Sanity request.
 async function getProducts() {
   return fetchList(productsQuery)
-}
-
-const statusMeta = {
-  'live': { modifier: 'badge--live', label: 'Live' },
-  'beta': { modifier: 'badge--beta', label: 'Beta' },
-  'coming-soon': { modifier: 'badge--soon', label: 'Coming soon' },
-  'deprecated': { modifier: 'badge--idle', label: 'Deprecated' },
-}
-
-const platformLabels = {
-  'web': 'Web',
-  'ios': 'iOS',
-  'android': 'Android',
-  'telegram': 'Telegram',
-  'whatsapp': 'WhatsApp',
-  'api': 'API',
-  'chrome': 'Chrome',
-  'desktop': 'Desktop',
 }
 
 const TITLE = 'Products'
@@ -82,80 +63,11 @@ export default async function ProductsPage() {
             </div>
           ) : products.length > 0 ? (
             <div className="product-grid">
-              {products.map((product, index) => {
-                const status = statusMeta[product.status] || statusMeta['live']
+              {products.map((product, index) => (
                 // The first card is above the fold and is this page's LCP element.
                 // next/image lazy-loads by default, which defers its discovery.
-                const isLead = index === 0
-
-                return (
-                  <Link
-                    href={`/products/${product.slug?.current}`}
-                    key={product._id}
-                    className="product-card"
-                    transitionTypes={['nav-forward']}
-                  >
-                    <div className="product-media">
-                      {product.heroImage ? (
-                        /* Pairs with the detail page hero of the same name, so the
-                           card image grows into it instead of the pages swapping. */
-                        <ViewTransition name={`product-hero-${product.slug?.current}`} share="morph" default="none">
-                          <Image
-                            src={urlFor(product.heroImage).width(800).height(450).url()}
-                            alt={`${product.name} interface`}
-                            width={800}
-                            height={450}
-                            className="product-media-img"
-                            priority={isLead}
-                          />
-                        </ViewTransition>
-                      ) : product.icon ? (
-                        <Image
-                          src={urlFor(product.icon).width(128).height(128).url()}
-                          alt=""
-                          width={64}
-                          height={64}
-                          className="product-media-icon"
-                        />
-                      ) : (
-                        <span className="product-media-mark" aria-hidden="true">
-                          {product.name?.charAt(0) || 'P'}
-                        </span>
-                      )}
-                    </div>
-
-                    <div className="product-body">
-                      <div className="product-tags">
-                        <span className={`badge ${status.modifier}`}>
-                          <span className="badge-dot" aria-hidden="true" />
-                          {status.label}
-                        </span>
-                        {product.category && (
-                          <span className="badge">{productCategoryLabel(product.category)}</span>
-                        )}
-                      </div>
-
-                      <h2 className="product-name">{product.name}</h2>
-                      {product.tagline && <p className="card-body">{product.tagline}</p>}
-
-                      {product.platforms?.length > 0 && (
-                        <p className="product-platforms mono">
-                          {product.platforms
-                            .map((p) => platformLabels[p] || p)
-                            .join(', ')}
-                        </p>
-                      )}
-
-                      {product.pricing?.model && (
-                        <p className="product-pricing mono">
-                          {product.pricing.model}
-                          {product.pricing.startingPrice && ` · ${product.pricing.startingPrice}`}
-                        </p>
-                      )}
-                    </div>
-                  </Link>
-                )
-              })}
+                <ProductCard key={product._id} product={product} priority={index === 0} />
+              ))}
             </div>
           ) : (
             <div className="empty-state">

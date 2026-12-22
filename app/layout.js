@@ -387,8 +387,8 @@ export default function RootLayout({ children }) {
 
                   // Grids stagger their own children; the section ids carry the
                   // heading underline and the closing call to action.
-                  var SEL = '.services-grid, .client-grid, .bento, .process-steps, .voices,'
-                    + ' #services, #clients, #process, #voices, #contact';
+                  var SEL = '.services-grid, .client-grid, .bento, .process-steps, .voices, #products .product-grid,'
+                    + ' #services, #clients, #products, #process, #voices, #contact';
 
                   function release(el) {
                     el.classList.add('reveal-in');
