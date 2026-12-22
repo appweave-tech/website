@@ -30,6 +30,17 @@ function ArrowRight() {
   )
 }
 
+const AMBITIONBOX_URL = 'https://www.ambitionbox.com/overview/appweave-labs-overview'
+
+// Copied by hand from the AmbitionBox profile. Update these when the scores there
+// change: the site must not claim a rating the profile no longer shows.
+const AMBITIONBOX_RATINGS = [
+  { label: 'Work-life balance', score: '5.0' },
+  { label: 'Skill development', score: '5.0' },
+  { label: 'Salary and benefits', score: '5.0' },
+  { label: 'Job security', score: '5.0' },
+]
+
 const TITLE = 'Careers'
 const DESCRIPTION =
   'Open roles at AppWeave Labs. Join a boutique studio building AI applications, mobile apps, and data platforms.'
@@ -135,6 +146,34 @@ export default async function CareersPage() {
               </a>
             </div>
           )}
+
+          <section className="ratings" aria-labelledby="ratings-title">
+            <div className="ratings-head">
+              <h2 id="ratings-title" className="ratings-title">Rated on AmbitionBox</h2>
+              <a
+                href={AMBITIONBOX_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="link-inline"
+              >
+                See our profile
+                <ArrowRight />
+              </a>
+            </div>
+            <dl className="ratings-grid">
+              {AMBITIONBOX_RATINGS.map(({ label, score }) => (
+                <div key={label} className="rating">
+                  <dt>{label}</dt>
+                  <dd>
+                    {score}
+                    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                      <path d="m12 2 3.1 6.3 6.9 1-5 4.9 1.2 6.8-6.2-3.2L5.8 21 7 14.2 2 9.3l6.9-1z" />
+                    </svg>
+                  </dd>
+                </div>
+              ))}
+            </dl>
+          </section>
         </div>
       </main>
     </PageTransition>

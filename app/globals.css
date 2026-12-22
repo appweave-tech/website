@@ -1096,6 +1096,28 @@ body::before {
   overflow: hidden;
 }
 
+/* Backdrop for product heroes. A hero uploaded with a transparent background
+   (devices cut out, no scenery) stands on this, so the scene follows the theme;
+   an opaque hero simply covers it. The floor line sits at 88% because the
+   16:9 device cut-outs rest their bases there. */
+.product-stage {
+  --stage-wall: #1b1414;
+  --stage-floor: #120d0d;
+  --stage-edge: rgba(255, 236, 232, 0.1);
+  --stage-glow: rgba(204, 36, 17, 0.5);
+  background:
+    linear-gradient(to bottom, transparent 88%, var(--stage-edge) 88%, transparent 94%),
+    radial-gradient(ellipse 58% 62% at 56% 46%, var(--stage-glow), transparent 100%),
+    linear-gradient(to bottom, var(--stage-wall) 88%, var(--stage-floor) 88%);
+}
+
+[data-theme="light"] .product-stage {
+  --stage-wall: #f6efed;
+  --stage-floor: #ebe1de;
+  --stage-edge: rgba(255, 255, 255, 0.9);
+  --stage-glow: rgba(204, 36, 17, 0.2);
+}
+
 .product-media-img {
   width: 100%;
   height: 100%;
@@ -1130,7 +1152,6 @@ body::before {
   flex-direction: column;
   gap: 0.55rem;
   padding: 1.5rem;
-  /* fills the card so margin-top:auto lands pricing on one line across the row */
   flex: 1;
 }
 
@@ -1147,17 +1168,9 @@ body::before {
   letter-spacing: -0.025em;
 }
 
-.product-platforms,
-.product-pricing {
+.product-platforms {
   font-size: var(--t-micro);
   color: var(--text-muted);
-}
-
-.product-pricing {
-  margin-top: auto;
-  padding-top: 0.6rem;
-  color: var(--accent);
-  font-variant-numeric: tabular-nums;
 }
 
 /* ==========================================================================
@@ -1774,17 +1787,6 @@ footer {
   flex-shrink: 0;
 }
 
-.detail-mark--fallback {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: var(--accent-soft);
-  color: var(--accent);
-  font-family: var(--font-display);
-  font-size: 2rem;
-  font-weight: 700;
-}
-
 .detail-title {
   font-size: var(--t-display);
   font-weight: 700;
@@ -1914,24 +1916,47 @@ footer {
   color: var(--text-secondary);
 }
 
-.price-card {
-  display: inline-block;
-  padding: 1.5rem 2rem;
+.site-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem;
+  padding: 1.4rem 1.6rem;
   background: var(--bg-card);
   border-radius: var(--r-md);
+  color: var(--text-primary);
 }
 
-.price-model {
+.site-card-text {
+  min-width: 0;
+}
+
+.site-card-host {
+  display: block;
   font-size: var(--t-title);
   font-weight: 600;
   letter-spacing: -0.02em;
-  margin-bottom: 0.2rem;
+  overflow-wrap: anywhere;
 }
 
-.price-from {
+.site-card-note {
+  display: block;
+  margin-top: 0.2rem;
   color: var(--text-secondary);
   font-size: var(--t-meta);
-  font-variant-numeric: tabular-nums;
+}
+
+.site-card svg {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  color: var(--accent);
+  transition: transform 0.2s ease;
+}
+
+.site-card:hover svg,
+.site-card:focus-visible svg {
+  transform: translate(3px, -3px);
 }
 
 .detail-cta {
@@ -2118,6 +2143,71 @@ select.field-input {
   border-radius: var(--r-lg);
   background: var(--bg-card);
   max-width: 44rem;
+}
+
+/* AmbitionBox ratings on the careers page. Same width as .empty-state above it. */
+.ratings {
+  max-width: 44rem;
+  margin-top: clamp(2.5rem, 5vw, 4rem);
+}
+
+.ratings-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.25rem 1.5rem;
+  margin-bottom: 1rem;
+}
+
+.ratings-title {
+  font-size: var(--t-title);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+.ratings-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0.75rem;
+}
+
+.rating {
+  display: flex;
+  flex-direction: column-reverse;
+  justify-content: flex-end;
+  gap: 0.35rem;
+  padding: 1.25rem;
+  border-radius: var(--r-md);
+  background: var(--bg-card);
+}
+
+.rating dt {
+  color: var(--text-secondary);
+  font-size: var(--t-meta);
+  line-height: 1.35;
+}
+
+.rating dd {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: var(--t-heading);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+}
+
+.rating dd svg {
+  width: 0.7em;
+  height: 0.7em;
+  color: var(--accent);
+}
+
+@media (max-width: 640px) {
+  .ratings-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
 }
 
 /* Distinct from .empty-state: "nothing published" and "we could not load it" are
@@ -2403,7 +2493,8 @@ button,
 .js-reveal .client-grid > *,
 .js-reveal .bento > *,
 .js-reveal .process-steps > *,
-.js-reveal .voices > * {
+.js-reveal .voices > *,
+.js-reveal #products .product-grid > * {
   opacity: 0;
 }
 
@@ -2443,6 +2534,18 @@ button,
 .js-reveal .bento.reveal-in > *:nth-child(n+6),
 .js-reveal .process-steps.reveal-in > *:nth-child(n+6),
 .js-reveal .voices.reveal-in > *:nth-child(n+6) { animation-delay: 300ms; }
+
+/* Product cards lift on hover, and a forwards-filling animation would pin
+   `transform` and cancel that, so this one fills backwards only and the resting
+   opacity is restored here. */
+.js-reveal #products .product-grid.reveal-in > * {
+  opacity: 1;
+  animation: reveal-rise var(--dur-slow) var(--ease-out) backwards;
+}
+
+.js-reveal #products .product-grid.reveal-in > *:nth-child(2) { animation-delay: 60ms; }
+.js-reveal #products .product-grid.reveal-in > *:nth-child(3) { animation-delay: 120ms; }
+.js-reveal #products .product-grid.reveal-in > *:nth-child(n+4) { animation-delay: 180ms; }
 
 
 /* ==========================================================================
@@ -2504,7 +2607,7 @@ button,
 }
 
 /* Secondary pages get the hero's entrance language at a shorter length, so
-   arriving at /products does not feel like a different site than /.
+   arriving at /careers does not feel like a different site than /.
    Load-time, not scroll-triggered: these headers sit above the fold, and the
    scroll-reveal system is deliberately not used on above-the-fold content
    (see the .job-grid note at the top of the previous block). */
@@ -2556,7 +2659,7 @@ button,
 
 /* Every section heading arrives with its own content rather than being there
    already: the headline lands, then its supporting line, then any action.
-   Scoped to <section>, so the page headers on /products, /careers and /contact
+   Scoped to <section>, so the page headers on /careers and /contact
    keep the load-time entrance above (those are <main>, not <section>). */
 .js-reveal section .section-header > *,
 .js-reveal #contact .hero-actions {
@@ -3042,6 +3145,15 @@ button,
   font-style: normal;
 }
 
+.voice-photo {
+  display: block;
+  width: 3rem;
+  height: 3rem;
+  margin-bottom: 0.75rem;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
 .voice-name {
   display: block;
   font-size: var(--t-meta);
@@ -3139,6 +3251,10 @@ button,
   .process-grid { grid-template-columns: 1fr; gap: 2.5rem; }
   .voices { flex-direction: column; height: auto; }
   .voice { flex: 1 1 auto; min-height: 15rem; }
+  /* In flow when stacked, so a long quote makes its slice taller instead of
+     being cut off with the author's name. */
+  .voice-inner { position: relative; min-height: 15rem; }
+  .voice-quote { padding-top: 1.25rem; }
   .voice-quote,
   .voice--open .voice-quote { opacity: 1; }
   .voices:hover .voice .voice-quote { opacity: 1; }
