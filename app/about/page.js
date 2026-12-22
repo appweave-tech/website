@@ -1,8 +1,7 @@
 import Link from 'next/link'
 import { PageTransition } from '../page-transition'
 import { buildOpenGraph } from '@/lib/seo'
-import { clientsQuery, fetchList, productsQuery, testimonialsQuery } from '@/lib/sanity'
-import { VALUES } from '@/lib/values'
+import { clientsQuery, fetchList, productsQuery } from '@/lib/sanity'
 import { OfficeMap } from './office-map'
 
 export const revalidate = 300
@@ -74,12 +73,10 @@ const LOOP = [
 
 export default async function AboutPage() {
   const registered = REGISTRATION.filter((r) => r.value)
-  const [{ items: products }, { items: clients }, { items: testimonials }] = await Promise.all([
+  const [{ items: products }, { items: clients }] = await Promise.all([
     fetchList(productsQuery),
     fetchList(clientsQuery),
-    fetchList(testimonialsQuery),
   ])
-  const voice = testimonials.find((t) => t.quote)
 
   const stats = [
     { value: '2024', label: 'Incorporated' },
@@ -140,17 +137,6 @@ export default async function AboutPage() {
                   ))}
                 </ol>
               </section>
-
-              {voice && (
-                <figure className="about-voice">
-                  <blockquote>&ldquo;{voice.quote}&rdquo;</blockquote>
-                  <figcaption>
-                    {voice.authorName}
-                    {voice.authorRole && `, ${voice.authorRole}`}
-                    {voice.clientName && ` · ${voice.clientName}`}
-                  </figcaption>
-                </figure>
-              )}
             </section>
 
             <div className="about-facts">
@@ -202,54 +188,6 @@ export default async function AboutPage() {
               </section>
             </div>
           </div>
-
-          {products.length > 0 && (
-            <section className="about-section">
-              <h2 className="about-section-title">What came out of the lab</h2>
-              <p className="about-section-lede">
-                Experiments that earned a life of their own. We build and run these ourselves.
-              </p>
-              <ul className="about-grid">
-                {products.map((p) => (
-                  <li key={p._id}>
-                    <Link href={`/products/${p.slug?.current}`} className="about-card about-tile">
-                      <span className="about-tile-name">{p.name}</span>
-                      {p.tagline && <span className="about-tile-body">{p.tagline}</span>}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </section>
-          )}
-
-          {clients.length > 0 && (
-            <section className="about-section">
-              <h2 className="about-section-title">Who we build for</h2>
-              <ul className="about-grid">
-                {clients.map((c) => (
-                  <li key={c._id} className="about-card about-tile">
-                    <span className="about-tile-name">{c.name}</span>
-                    {c.industry && <span className="about-tile-body">{c.industry}</span>}
-                  </li>
-                ))}
-              </ul>
-              <Link href="/clients" className="link-inline about-section-link">
-                See the client work
-              </Link>
-            </section>
-          )}
-
-          <section className="about-section">
-            <h2 className="about-section-title">What we hold to</h2>
-            <ul className="about-grid about-grid--3">
-              {VALUES.map((v) => (
-                <li key={v.name} className="about-card">
-                  <h3 className="about-card-title">{v.name}</h3>
-                  <p className="about-tile-body">{v.body}</p>
-                </li>
-              ))}
-            </ul>
-          </section>
 
           <div className="hero-actions about-cta">
             <Link href="/contact" className="btn btn-accent">

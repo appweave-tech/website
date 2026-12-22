@@ -9,7 +9,6 @@ import {
   urlFor,
 } from '@/lib/sanity'
 import { PageTransition } from './page-transition'
-import { VALUES } from '@/lib/values'
 import { ProductCard } from './product-card'
 
 /* Content comes from Sanity. Without this the page is frozen at build time and a
@@ -60,6 +59,20 @@ const SERVICE_CAPABILITIES = {
    crimson accent would read as three foreign panels. What carries over is the
    poster's actual device: the oversized outlined letterform behind a short
    statement, rendered here in the page's own neutrals. */
+const VALUES = [
+  {
+    name: 'Integrity',
+    body: 'We do what is right, not what is easy.',
+  },
+  {
+    name: 'Ownership',
+    body: 'We work like it is our own product.',
+  },
+  {
+    name: 'Growth',
+    body: 'We learn, experiment, and evolve.',
+  },
+]
 
 function ArrowRight() {
   return (
