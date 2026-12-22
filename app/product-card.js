@@ -79,13 +79,6 @@ export function ProductCard({ product }) {
               .join(', ')}
           </p>
         )}
-
-        {product.pricing?.model && (
-          <p className="product-pricing mono">
-            {product.pricing.model}
-            {product.pricing.startingPrice && ` · ${product.pricing.startingPrice}`}
-          </p>
-        )}
       </div>
     </Link>
   )

@@ -112,6 +112,11 @@ function FeatureIcon({ name }) {
   )
 }
 
+/* "https://www.example.com/" reads as "example.com" */
+function websiteHost(url) {
+  return url.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '')
+}
+
 export default async function ProductPage({ params }) {
   const { slug } = await params
   const product = await getProduct(slug)
@@ -130,11 +135,6 @@ export default async function ProductPage({ params }) {
     "image": product.heroImage ? urlFor(product.heroImage).width(1200).height(630).bg('1b1414').url() : undefined,
     "applicationCategory": product.category || 'Software',
     "operatingSystem": product.platforms?.join(', '),
-    "offers": product.pricing?.startingPrice ? {
-      "@type": "Offer",
-      "price": product.pricing.startingPrice,
-      "priceCurrency": "INR",
-    } : undefined,
     "author": {
       "@type": "Organization",
       "name": "AppWeave Labs",
@@ -151,6 +151,8 @@ export default async function ProductPage({ params }) {
       { "@type": "ListItem", "position": 3, "name": product.name, "item": `${baseUrl}/products/${slug}` },
     ],
   }
+
+  const websiteUrl = product.links?.website
 
   const storeLinks = [
     { href: product.links?.telegram, label: 'Open in Telegram' },
@@ -337,15 +339,18 @@ export default async function ProductPage({ params }) {
             </section>
           )}
 
-          {product.pricing?.model && (
+          {websiteUrl && (
             <section className="detail-section">
-              <h2 className="detail-heading">Pricing</h2>
-              <div className="price-card">
-                <p className="price-model">{product.pricing.model}</p>
-                {product.pricing.startingPrice && (
-                  <p className="price-from mono">{product.pricing.startingPrice}</p>
-                )}
-              </div>
+              <h2 className="detail-heading">Website</h2>
+              <a href={websiteUrl} target="_blank" rel="noopener noreferrer" className="site-card">
+                <span className="site-card-text">
+                  <span className="site-card-host">{websiteHost(websiteUrl)}</span>
+                  <span className="site-card-note">Open {product.name} in a new tab</span>
+                </span>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <path d="M7 17 17 7M8 7h9v9" />
+                </svg>
+              </a>
             </section>
           )}
 

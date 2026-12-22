@@ -1152,7 +1152,6 @@ body::before {
   flex-direction: column;
   gap: 0.55rem;
   padding: 1.5rem;
-  /* fills the card so margin-top:auto lands pricing on one line across the row */
   flex: 1;
 }
 
@@ -1169,17 +1168,9 @@ body::before {
   letter-spacing: -0.025em;
 }
 
-.product-platforms,
-.product-pricing {
+.product-platforms {
   font-size: var(--t-micro);
   color: var(--text-muted);
-}
-
-.product-pricing {
-  margin-top: auto;
-  padding-top: 0.6rem;
-  color: var(--accent);
-  font-variant-numeric: tabular-nums;
 }
 
 /* ==========================================================================
@@ -1925,24 +1916,47 @@ footer {
   color: var(--text-secondary);
 }
 
-.price-card {
-  display: inline-block;
-  padding: 1.5rem 2rem;
+.site-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem;
+  padding: 1.4rem 1.6rem;
   background: var(--bg-card);
   border-radius: var(--r-md);
+  color: var(--text-primary);
 }
 
-.price-model {
+.site-card-text {
+  min-width: 0;
+}
+
+.site-card-host {
+  display: block;
   font-size: var(--t-title);
   font-weight: 600;
   letter-spacing: -0.02em;
-  margin-bottom: 0.2rem;
+  overflow-wrap: anywhere;
 }
 
-.price-from {
+.site-card-note {
+  display: block;
+  margin-top: 0.2rem;
   color: var(--text-secondary);
   font-size: var(--t-meta);
-  font-variant-numeric: tabular-nums;
+}
+
+.site-card svg {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  color: var(--accent);
+  transition: transform 0.2s ease;
+}
+
+.site-card:hover svg,
+.site-card:focus-visible svg {
+  transform: translate(3px, -3px);
 }
 
 .detail-cta {
