@@ -93,10 +93,6 @@ export default async function AboutPage() {
             <h1 className="section-title">
               Built in Bengaluru, since <span className="mark">2024</span>
             </h1>
-            <p className="section-lede">
-              A product lab. We experiment with AI, mobile and data, then ship what works, for
-              clients and as our own products.
-            </p>
           </header>
 
           <dl className="about-stats">
@@ -181,7 +177,6 @@ export default async function AboutPage() {
                     </dd>
                   </div>
                 </dl>
-                <p className="about-reg-note">AppWeave Labs Pvt Ltd</p>
               </section>
             </div>
           </div>

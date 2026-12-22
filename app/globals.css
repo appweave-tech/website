@@ -3679,13 +3679,6 @@ button,
   overflow-wrap: anywhere;
 }
 
-.about-reg-note {
-  margin-top: 1.25rem;
-  padding-top: 1rem;
-  border-top: 1px solid var(--border);
-  font-size: var(--t-meta);
-  color: var(--text-muted);
-}
 
 .about-cta {
   margin-top: clamp(2.5rem, 6vw, 4rem);
