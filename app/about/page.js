@@ -127,6 +127,30 @@ export default async function AboutPage() {
                 Running our own products next to client work is the fastest way we know to
                 stay honest about what shipping actually costs.
               </p>
+
+              <section className="about-section about-section--inline">
+                <h2 className="about-heading">How the lab works</h2>
+                <ol className="about-loop">
+                  {LOOP.map((s) => (
+                    <li key={s.name} className="about-loop-step">
+                      <span className="about-loop-num mono">{s.step}</span>
+                      <h3 className="about-card-title">{s.name}</h3>
+                      <p>{s.body}</p>
+                    </li>
+                  ))}
+                </ol>
+              </section>
+
+              {voice && (
+                <figure className="about-voice">
+                  <blockquote>&ldquo;{voice.quote}&rdquo;</blockquote>
+                  <figcaption>
+                    {voice.authorName}
+                    {voice.authorRole && `, ${voice.authorRole}`}
+                    {voice.clientName && ` · ${voice.clientName}`}
+                  </figcaption>
+                </figure>
+              )}
             </section>
 
             <div className="about-facts">
@@ -179,19 +203,6 @@ export default async function AboutPage() {
             </div>
           </div>
 
-          <section className="about-section">
-            <h2 className="about-section-title">How the lab works</h2>
-            <ol className="about-loop">
-              {LOOP.map((s) => (
-                <li key={s.name} className="about-card about-loop-step">
-                  <span className="about-loop-num mono">{s.step}</span>
-                  <h3 className="about-card-title">{s.name}</h3>
-                  <p>{s.body}</p>
-                </li>
-              ))}
-            </ol>
-          </section>
-
           {products.length > 0 && (
             <section className="about-section">
               <h2 className="about-section-title">What came out of the lab</h2>
@@ -239,17 +250,6 @@ export default async function AboutPage() {
               ))}
             </ul>
           </section>
-
-          {voice && (
-            <figure className="about-section about-voice">
-              <blockquote>&ldquo;{voice.quote}&rdquo;</blockquote>
-              <figcaption>
-                {voice.authorName}
-                {voice.authorRole && `, ${voice.authorRole}`}
-                {voice.clientName && ` · ${voice.clientName}`}
-              </figcaption>
-            </figure>
-          )}
 
           <div className="hero-actions about-cta">
             <Link href="/contact" className="btn btn-accent">
