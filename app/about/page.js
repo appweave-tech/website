@@ -157,9 +157,6 @@ export default async function AboutPage() {
                   query={mapQuery(OFFICE)}
                   label="Awfis, Prestige Tech Park III"
                 />
-                <a href="mailto:contact@appweave.tech" className="link-inline">
-                  contact@appweave.tech
-                </a>
               </section>
 
               <section className="about-card">

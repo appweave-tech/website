@@ -86,14 +86,6 @@ export function OfficeMap({ lat, lng, query, label }) {
           allowFullScreen
         />
       )}
-      <a
-        href={`https://www.google.com/maps/search/?api=1&query=${q}`}
-        target="_blank"
-        rel="noopener noreferrer"
-        className="link-inline about-map-link"
-      >
-        Open in Google Maps
-      </a>
     </div>
   )
 }
