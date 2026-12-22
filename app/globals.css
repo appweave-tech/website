@@ -3550,6 +3550,25 @@ button,
   border-radius: var(--r-lg);
 }
 
+.about-map {
+  margin: 1.1rem 0;
+}
+
+.about-map iframe {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  background: var(--bg-card);
+}
+
+.about-map-link {
+  display: inline-block;
+  margin-top: 0.6rem;
+  font-size: 0.9rem;
+}
+
 .about-address {
   font-style: normal;
   color: var(--text-secondary);
