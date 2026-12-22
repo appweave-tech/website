@@ -1,6 +1,11 @@
 import Link from 'next/link'
 import { PageTransition } from '../page-transition'
 import { buildOpenGraph } from '@/lib/seo'
+import { clientsQuery, fetchList, productsQuery, testimonialsQuery } from '@/lib/sanity'
+import { VALUES } from '@/lib/values'
+import { OfficeMap } from './office-map'
+
+export const revalidate = 300
 
 const DESCRIPTION =
   'AppWeave Labs is a product lab in Bengaluru, incorporated in 2024. We experiment with AI, mobile and data, then ship what works. Offices, registered details and what we build.'
@@ -30,6 +35,9 @@ const OFFICE = {
   region: 'Karnataka',
   postcode: '560103',
   country: 'India',
+  // Pin for the styled map: Awfis, Prestige Technology Park (Google Maps).
+  lat: 12.9402523,
+  lng: 77.6891438,
 }
 
 /* Registered office, as filed with the MCA. Kept as data so it is written once
@@ -43,35 +51,42 @@ const ADDRESS = {
   country: 'India',
 }
 
-/* Google Maps embed by search query: no API key, and nothing loads until the
-   card scrolls near the viewport. */
-function OfficeMap({ query, label }) {
-  const q = encodeURIComponent(query)
-  return (
-    <div className="about-map">
-      <iframe
-        title={`Map: ${label}`}
-        src={`https://www.google.com/maps?q=${q}&output=embed`}
-        loading="lazy"
-        referrerPolicy="no-referrer-when-downgrade"
-        allowFullScreen
-      />
-      <a
-        href={`https://www.google.com/maps/search/?api=1&query=${q}`}
-        target="_blank"
-        rel="noopener noreferrer"
-        className="link-inline about-map-link"
-      >
-        Open in Google Maps
-      </a>
-    </div>
-  )
-}
-
 const mapQuery = (a) => [a.line1, a.line2, a.city, a.postcode].join(', ')
 
-export default function AboutPage() {
+/* The lab loop, in the order the work actually happens. */
+const LOOP = [
+  {
+    step: '01',
+    name: 'Experiment',
+    body: 'Start small. A prototype, a model run or a landing page that answers one question in days, not months.',
+  },
+  {
+    step: '02',
+    name: 'Prove',
+    body: 'Put it in front of real users and real data. Keep what moves the number, drop what does not.',
+  },
+  {
+    step: '03',
+    name: 'Ship',
+    body: 'Turn the winner into production software: tested, observable and owned by the people who built it.',
+  },
+]
+
+export default async function AboutPage() {
   const registered = REGISTRATION.filter((r) => r.value)
+  const [{ items: products }, { items: clients }, { items: testimonials }] = await Promise.all([
+    fetchList(productsQuery),
+    fetchList(clientsQuery),
+    fetchList(testimonialsQuery),
+  ])
+  const voice = testimonials.find((t) => t.quote)
+
+  const stats = [
+    { value: '2024', label: 'Incorporated' },
+    { value: 'Bengaluru', label: 'Home base' },
+    products.length > 0 && { value: String(products.length), label: 'Own products' },
+    clients.length > 0 && { value: String(clients.length), label: 'Clients we build for' },
+  ].filter(Boolean)
 
   return (
     <PageTransition>
@@ -86,6 +101,15 @@ export default function AboutPage() {
               clients and as our own products.
             </p>
           </header>
+
+          <dl className="about-stats">
+            {stats.map((s) => (
+              <div key={s.label} className="about-stat">
+                <dt>{s.label}</dt>
+                <dd>{s.value}</dd>
+              </div>
+            ))}
+          </dl>
 
           <div className="about-stack">
             <section className="about-prose">
@@ -103,9 +127,6 @@ export default function AboutPage() {
                 Running our own products next to client work is the fastest way we know to
                 stay honest about what shipping actually costs.
               </p>
-              {/* TODO: founding story, headcount, and any milestones worth naming.
-                  Left out rather than invented, since none of it is recorded in
-                  this repo and an About page is all factual claims. */}
             </section>
 
             <div className="about-facts">
@@ -120,7 +141,12 @@ export default function AboutPage() {
                   <br />
                   {OFFICE.country}
                 </address>
-                <OfficeMap query={mapQuery(OFFICE)} label="Awfis, Prestige Tech Park III" />
+                <OfficeMap
+                  lat={OFFICE.lat}
+                  lng={OFFICE.lng}
+                  query={mapQuery(OFFICE)}
+                  label="Awfis, Prestige Tech Park III"
+                />
                 <a href="mailto:contact@appweave.tech" className="link-inline">
                   contact@appweave.tech
                 </a>
@@ -148,11 +174,82 @@ export default function AboutPage() {
                     </dd>
                   </div>
                 </dl>
-                <OfficeMap query={mapQuery(ADDRESS)} label="Registered office, Oxford Towers" />
                 <p className="about-reg-note">AppWeave Labs Pvt Ltd</p>
               </section>
             </div>
           </div>
+
+          <section className="about-section">
+            <h2 className="about-section-title">How the lab works</h2>
+            <ol className="about-loop">
+              {LOOP.map((s) => (
+                <li key={s.name} className="about-card about-loop-step">
+                  <span className="about-loop-num mono">{s.step}</span>
+                  <h3 className="about-card-title">{s.name}</h3>
+                  <p>{s.body}</p>
+                </li>
+              ))}
+            </ol>
+          </section>
+
+          {products.length > 0 && (
+            <section className="about-section">
+              <h2 className="about-section-title">What came out of the lab</h2>
+              <p className="about-section-lede">
+                Experiments that earned a life of their own. We build and run these ourselves.
+              </p>
+              <ul className="about-grid">
+                {products.map((p) => (
+                  <li key={p._id}>
+                    <Link href={`/products/${p.slug?.current}`} className="about-card about-tile">
+                      <span className="about-tile-name">{p.name}</span>
+                      {p.tagline && <span className="about-tile-body">{p.tagline}</span>}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+
+          {clients.length > 0 && (
+            <section className="about-section">
+              <h2 className="about-section-title">Who we build for</h2>
+              <ul className="about-grid">
+                {clients.map((c) => (
+                  <li key={c._id} className="about-card about-tile">
+                    <span className="about-tile-name">{c.name}</span>
+                    {c.industry && <span className="about-tile-body">{c.industry}</span>}
+                  </li>
+                ))}
+              </ul>
+              <Link href="/clients" className="link-inline about-section-link">
+                See the client work
+              </Link>
+            </section>
+          )}
+
+          <section className="about-section">
+            <h2 className="about-section-title">What we hold to</h2>
+            <ul className="about-grid about-grid--3">
+              {VALUES.map((v) => (
+                <li key={v.name} className="about-card">
+                  <h3 className="about-card-title">{v.name}</h3>
+                  <p className="about-tile-body">{v.body}</p>
+                </li>
+              ))}
+            </ul>
+          </section>
+
+          {voice && (
+            <figure className="about-section about-voice">
+              <blockquote>&ldquo;{voice.quote}&rdquo;</blockquote>
+              <figcaption>
+                {voice.authorName}
+                {voice.authorRole && `, ${voice.authorRole}`}
+                {voice.clientName && ` · ${voice.clientName}`}
+              </figcaption>
+            </figure>
+          )}
 
           <div className="hero-actions about-cta">
             <Link href="/contact" className="btn btn-accent">
