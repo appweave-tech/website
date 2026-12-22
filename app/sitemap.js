@@ -14,7 +14,7 @@ const baseUrl = 'https://appweave.tech'
 const STATIC_LAST_MODIFIED = '2026-08-07'
 
 export default async function sitemap() {
-  /* These three routes are CMS-backed and currently empty by design (pre-launch).
+  /* The blog and careers routes are CMS-backed and currently empty by design (pre-launch).
      An empty listing is thin content, so it stays out of the sitemap until it has
      something to show, and the matching page noindexes itself on the same
      condition. Both reverse automatically once documents are published — there is
@@ -32,16 +32,13 @@ export default async function sitemap() {
   const hasContent = ({ items, failed }) => failed || items.length > 0
 
   const staticRoutes = [
-    { url: baseUrl, lastModified: STATIC_LAST_MODIFIED, changeFrequency: 'monthly', priority: 1 },
+    { url: baseUrl, lastModified: '2026-12-22', changeFrequency: 'monthly', priority: 1 },
     { url: `${baseUrl}/about`, lastModified: STATIC_LAST_MODIFIED, changeFrequency: 'yearly', priority: 0.8 },
     { url: `${baseUrl}/contact`, lastModified: STATIC_LAST_MODIFIED, changeFrequency: 'yearly', priority: 0.7 },
     { url: `${baseUrl}/privacy`, lastModified: STATIC_LAST_MODIFIED, changeFrequency: 'yearly', priority: 0.3 },
     { url: `${baseUrl}/terms`, lastModified: STATIC_LAST_MODIFIED, changeFrequency: 'yearly', priority: 0.3 },
   ]
 
-  if (hasContent(products)) {
-    staticRoutes.push({ url: `${baseUrl}/products`, lastModified: STATIC_LAST_MODIFIED, changeFrequency: 'monthly', priority: 0.8 })
-  }
   if (hasContent(posts)) {
     staticRoutes.push({ url: `${baseUrl}/blog`, lastModified: STATIC_LAST_MODIFIED, changeFrequency: 'weekly', priority: 0.8 })
   }

@@ -24,7 +24,7 @@ export default function NotFound() {
         <nav className="state-links" aria-label="Suggested pages">
           <Link href="/services">Services</Link>
           <Link href="/clients">Clients</Link>
-          <Link href="/products">Products</Link>
+          <Link href="/#products">Products</Link>
           <Link href="/blog">Blog</Link>
           <Link href="/careers">Careers</Link>
           <Link href="/contact">Contact</Link>

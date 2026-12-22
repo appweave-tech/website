@@ -39,7 +39,9 @@ export async function generateMetadata({ params }) {
     return { title: 'Product Not Found', robots: { index: false, follow: true } }
   }
 
-  const ogImage = product.heroImage ? urlFor(product.heroImage).width(1200).height(630).url() : undefined
+  // bg() fills transparent heroes, which social cards would otherwise show on
+  // whatever colour the platform picks.
+  const ogImage = product.heroImage ? urlFor(product.heroImage).width(1200).height(630).bg('1b1414').url() : undefined
 
   /* undefined rather than '': an empty meta description is read as a deliberate
      blank, whereas omitting the tag lets Google build a snippet from the body. */
@@ -110,6 +112,11 @@ function FeatureIcon({ name }) {
   )
 }
 
+/* "https://www.example.com/" reads as "example.com" */
+function websiteHost(url) {
+  return url.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '')
+}
+
 export default async function ProductPage({ params }) {
   const { slug } = await params
   const product = await getProduct(slug)
@@ -125,14 +132,9 @@ export default async function ProductPage({ params }) {
     "@type": "SoftwareApplication",
     "name": product.name,
     "description": product.tagline || product.description || '',
-    "image": product.heroImage ? urlFor(product.heroImage).width(1200).height(630).url() : undefined,
+    "image": product.heroImage ? urlFor(product.heroImage).width(1200).height(630).bg('1b1414').url() : undefined,
     "applicationCategory": product.category || 'Software',
     "operatingSystem": product.platforms?.join(', '),
-    "offers": product.pricing?.startingPrice ? {
-      "@type": "Offer",
-      "price": product.pricing.startingPrice,
-      "priceCurrency": "INR",
-    } : undefined,
     "author": {
       "@type": "Organization",
       "name": "AppWeave Labs",
@@ -145,10 +147,12 @@ export default async function ProductPage({ params }) {
     "@type": "BreadcrumbList",
     "itemListElement": [
       { "@type": "ListItem", "position": 1, "name": "Home", "item": baseUrl },
-      { "@type": "ListItem", "position": 2, "name": "Products", "item": `${baseUrl}/products` },
+      { "@type": "ListItem", "position": 2, "name": "Products", "item": `${baseUrl}/#products` },
       { "@type": "ListItem", "position": 3, "name": product.name, "item": `${baseUrl}/products/${slug}` },
     ],
   }
+
+  const websiteUrl = product.links?.website
 
   const storeLinks = [
     { href: product.links?.telegram, label: 'Open in Telegram' },
@@ -163,7 +167,7 @@ export default async function ProductPage({ params }) {
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(productSchema).replace(/</g, '\\u003c') }} />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema).replace(/</g, '\\u003c') }} />
         <div className="detail-container">
-          <Link href="/products" className="back-link" transitionTypes={['nav-back']}>
+          <Link href="/#products" className="back-link" transitionTypes={['nav-back']}>
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
               <path d="M19 12H5M11 6l-6 6 6 6" />
             </svg>
@@ -172,7 +176,9 @@ export default async function ProductPage({ params }) {
 
           <header className="detail-header">
             <div className="detail-id">
-              {product.icon ? (
+              {/* No placeholder tile when a product has no icon: a lone letter read as a
+                  broken image and pushed the title off the page's left edge. */}
+              {product.icon && (
                 <Image
                   src={urlFor(product.icon).width(144).height(144).url()}
                   alt=""
@@ -180,10 +186,6 @@ export default async function ProductPage({ params }) {
                   height={72}
                   className="detail-mark"
                 />
-              ) : (
-                <span className="detail-mark detail-mark--fallback" aria-hidden="true">
-                  {product.name?.charAt(0) || 'P'}
-                </span>
               )}
 
               <div className="detail-id-text">
@@ -234,19 +236,29 @@ export default async function ProductPage({ params }) {
             </div>
           </header>
 
-          {product.heroImage && (
-            <div className="detail-hero">
-              <ViewTransition name={`product-hero-${slug}`} share="morph" default="none">
-                <Image
-                  src={urlFor(product.heroImage).width(1200).height(600).url()}
-                  alt={`${product.name} interface`}
-                  width={1200}
-                  height={600}
-                  priority
-                />
-              </ViewTransition>
-            </div>
-          )}
+          {product.heroImage && (() => {
+            /* Render the hero at its own aspect ratio instead of a fixed 2:1 crop,
+               so square or tall product shots are not cut in half. Very tall images
+               are capped at 4:3 and cropped from the centre. */
+            const dims = product.heroDims
+            const ratio = dims?.width && dims?.height ? Math.max(dims.width / dims.height, 4 / 3) : 2
+            const w = 1200
+            const h = Math.round(w / ratio)
+            return (
+              <div className="detail-hero product-stage">
+                <ViewTransition name={`product-hero-${slug}`} share="morph" default="none">
+                  <Image
+                    src={urlFor(product.heroImage).width(w).height(h).url()}
+                    alt={`${product.name} interface`}
+                    width={w}
+                    height={h}
+                    sizes="(max-width: 1000px) 100vw, 1000px"
+                    priority
+                  />
+                </ViewTransition>
+              </div>
+            )
+          })()}
 
           {product.description && (
             <section className="detail-section">
@@ -327,15 +339,18 @@ export default async function ProductPage({ params }) {
             </section>
           )}
 
-          {product.pricing?.model && (
+          {websiteUrl && (
             <section className="detail-section">
-              <h2 className="detail-heading">Pricing</h2>
-              <div className="price-card">
-                <p className="price-model">{product.pricing.model}</p>
-                {product.pricing.startingPrice && (
-                  <p className="price-from mono">{product.pricing.startingPrice}</p>
-                )}
-              </div>
+              <h2 className="detail-heading">Website</h2>
+              <a href={websiteUrl} target="_blank" rel="noopener noreferrer" className="site-card">
+                <span className="site-card-text">
+                  <span className="site-card-host">{websiteHost(websiteUrl)}</span>
+                  <span className="site-card-note">Open {product.name} in a new tab</span>
+                </span>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <path d="M7 17 17 7M8 7h9v9" />
+                </svg>
+              </a>
             </section>
           )}
 
