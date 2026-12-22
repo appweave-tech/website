@@ -30,7 +30,7 @@ export function ProductCard({ product }) {
       className="product-card"
       transitionTypes={['nav-forward']}
     >
-      <div className="product-media">
+      <div className={`product-media${product.heroImage ? ' product-stage' : ''}`}>
         {product.heroImage ? (
           /* Pairs with the detail page hero of the same name, so the
              card image grows into it instead of the pages swapping. */

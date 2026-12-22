@@ -39,7 +39,9 @@ export async function generateMetadata({ params }) {
     return { title: 'Product Not Found', robots: { index: false, follow: true } }
   }
 
-  const ogImage = product.heroImage ? urlFor(product.heroImage).width(1200).height(630).url() : undefined
+  // bg() fills transparent heroes, which social cards would otherwise show on
+  // whatever colour the platform picks.
+  const ogImage = product.heroImage ? urlFor(product.heroImage).width(1200).height(630).bg('1b1414').url() : undefined
 
   /* undefined rather than '': an empty meta description is read as a deliberate
      blank, whereas omitting the tag lets Google build a snippet from the body. */
@@ -125,7 +127,7 @@ export default async function ProductPage({ params }) {
     "@type": "SoftwareApplication",
     "name": product.name,
     "description": product.tagline || product.description || '',
-    "image": product.heroImage ? urlFor(product.heroImage).width(1200).height(630).url() : undefined,
+    "image": product.heroImage ? urlFor(product.heroImage).width(1200).height(630).bg('1b1414').url() : undefined,
     "applicationCategory": product.category || 'Software',
     "operatingSystem": product.platforms?.join(', '),
     "offers": product.pricing?.startingPrice ? {
@@ -241,7 +243,7 @@ export default async function ProductPage({ params }) {
             const w = 1200
             const h = Math.round(w / ratio)
             return (
-              <div className="detail-hero">
+              <div className="detail-hero product-stage">
                 <ViewTransition name={`product-hero-${slug}`} share="morph" default="none">
                   <Image
                     src={urlFor(product.heroImage).width(w).height(h).url()}
