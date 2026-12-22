@@ -3564,13 +3564,9 @@ button,
   overflow: hidden;
 }
 
-/* Keyless fallback: grey the stock embed so it does not shout in either theme. */
+/* Keyless fallback: darken the stock embed so it sits close to the styled map. */
 .about-map-canvas--plain {
   filter: grayscale(1) invert(0.92) contrast(0.85);
-}
-
-[data-theme="light"] .about-map-canvas--plain {
-  filter: grayscale(1) contrast(0.95);
 }
 
 /* Stats strip under the page header. */

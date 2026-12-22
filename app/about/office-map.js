@@ -1,11 +1,9 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
-import { MAP_STYLE_DARK, MAP_STYLE_LIGHT } from '@/lib/map-styles'
+import { MAP_STYLE } from '@/lib/map-styles'
 
 const KEY = process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY
-
-const isLight = () => document.documentElement.getAttribute('data-theme') === 'light'
 
 /* One shared loader: the script tag is added once, however many maps mount. */
 let loader
@@ -24,14 +22,14 @@ function loadGoogleMaps() {
   return loader
 }
 
-/* Accent-coloured pin, so it is the one spot of colour on the grey map. */
+/* Brand-red pin with a white centre, so it stands out from the red labels. */
 const pin = (color) =>
   'data:image/svg+xml;charset=UTF-8,' +
   encodeURIComponent(
     `<svg xmlns="http://www.w3.org/2000/svg" width="32" height="44" viewBox="0 0 32 44"><path d="M16 0C7.2 0 0 7.2 0 16c0 12 16 28 16 28s16-16 16-28C32 7.2 24.8 0 16 0z" fill="${color}"/><circle cx="16" cy="16" r="6" fill="#fff"/></svg>`,
   )
 
-/* Styled Google map (Snazzy Maps styles) that follows the site's theme toggle.
+/* Styled Google map (Snazzy Maps "dango red").
    Without NEXT_PUBLIC_GOOGLE_MAPS_API_KEY it falls back to the keyless embed,
    greyed in CSS so it still sits quietly in the page. Nothing loads until the
    map scrolls near the viewport. */
@@ -44,48 +42,34 @@ export function OfficeMap({ lat, lng, query, label }) {
   useEffect(() => {
     if (!styled || !ref.current) return
     const el = ref.current
-    let map
-    let marker
-    let themeObserver
     const io = new IntersectionObserver(
       (entries) => {
         if (!entries.some((e) => e.isIntersecting)) return
         io.disconnect()
         loadGoogleMaps()
           .then((maps) => {
-            const light = isLight()
-            map = new maps.Map(el, {
+            const map = new maps.Map(el, {
               center: { lat, lng },
               zoom: 16,
-              styles: light ? MAP_STYLE_LIGHT : MAP_STYLE_DARK,
+              styles: MAP_STYLE,
               disableDefaultUI: true,
               zoomControl: true,
               gestureHandling: 'cooperative',
-              backgroundColor: light ? '#f2f2f2' : '#141414',
+              backgroundColor: '#141011',
             })
-            const accent = () =>
-              getComputedStyle(document.documentElement).getPropertyValue('--accent').trim() || '#e97060'
-            marker = new maps.Marker({
+            new maps.Marker({
               position: { lat, lng },
               map,
               title: label,
-              icon: { url: pin(accent()), scaledSize: new maps.Size(32, 44), anchor: new maps.Point(16, 44) },
+              icon: { url: pin('#e94f3f'), scaledSize: new maps.Size(32, 44), anchor: new maps.Point(16, 44) },
             })
-            themeObserver = new MutationObserver(() => {
-              map.setOptions({ styles: isLight() ? MAP_STYLE_LIGHT : MAP_STYLE_DARK })
-              marker.setIcon({ url: pin(accent()), scaledSize: new maps.Size(32, 44), anchor: new maps.Point(16, 44) })
-            })
-            themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] })
           })
           .catch(() => setFailed(true))
       },
       { rootMargin: '200px' },
     )
     io.observe(el)
-    return () => {
-      io.disconnect()
-      themeObserver?.disconnect()
-    }
+    return () => io.disconnect()
   }, [styled, lat, lng, label])
 
   return (
