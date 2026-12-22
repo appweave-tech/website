@@ -19,11 +19,21 @@ export const metadata = {
    with no value are skipped, so a placeholder can never reach the page. */
 const REGISTRATION = [
   { label: 'CIN', value: 'U62099KA2024PTC185497' },
-  { label: 'GSTIN', value: null },
+  { label: 'GSTIN', value: '29ABACA2569C1ZU' },
 ]
 
-/* Kept as data so the address is written once and stays in step with the
-   PostalAddress in the JSON-LD in layout.js. */
+/* Where we work and meet visitors (Awfis coworking, from 1 Jan 2027). */
+const OFFICE = {
+  line1: 'Awfis, 6th Floor, Valence Block',
+  line2: 'Prestige Tech Park III, Outer Ring Road, Marathahalli',
+  city: 'Bengaluru',
+  region: 'Karnataka',
+  postcode: '560103',
+  country: 'India',
+}
+
+/* Registered office, as filed with the MCA. Kept as data so it is written once
+   and stays in step with the PostalAddress in the JSON-LD in layout.js. */
 const ADDRESS = {
   line1: 'Unit 101, Oxford Towers',
   line2: '139 HAL Old Airport Road',
@@ -60,8 +70,8 @@ export default function AboutPage() {
                 work.
               </p>
               <p>
-                Today that covers full-stack product work, AI engineering, data platforms, and
-                fractional CTO engagements. We also run our own products alongside client
+                Today that covers Full-Stack Product Work, AI Engineering, Data Platforms, and
+                Fractional CTO Engagements. We also run our own products alongside client
                 work, which is the fastest way we know to stay honest about what shipping
                 actually costs.
               </p>
@@ -72,15 +82,15 @@ export default function AboutPage() {
 
             <div className="about-facts">
               <section className="about-card">
-                <h2 className="about-card-title">Where we are</h2>
+                <h2 className="about-card-title">Meet us at</h2>
                 <address className="about-address">
-                  {ADDRESS.line1}
+                  {OFFICE.line1}
                   <br />
-                  {ADDRESS.line2}
+                  {OFFICE.line2}
                   <br />
-                  {ADDRESS.city}, {ADDRESS.region} {ADDRESS.postcode}
+                  {OFFICE.city}, {OFFICE.region} {OFFICE.postcode}
                   <br />
-                  {ADDRESS.country}
+                  {OFFICE.country}
                 </address>
                 <a href="mailto:contact@appweave.tech" className="link-inline">
                   contact@appweave.tech
@@ -96,6 +106,18 @@ export default function AboutPage() {
                       <dd className="mono">{row.value}</dd>
                     </div>
                   ))}
+                  <div className="about-reg-row">
+                    <dt>Registered office</dt>
+                    <dd>
+                      <address className="about-address" style={{ marginBottom: 0 }}>
+                        {ADDRESS.line1}
+                        <br />
+                        {ADDRESS.line2}
+                        <br />
+                        {ADDRESS.city}, {ADDRESS.region} {ADDRESS.postcode}
+                      </address>
+                    </dd>
+                  </div>
                 </dl>
                 <p className="about-reg-note">AppWeave Labs Pvt Ltd</p>
               </section>
