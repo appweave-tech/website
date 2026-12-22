@@ -1,3 +1,4 @@
+import Image from 'next/image'
 import { fetchList, careersQuery } from '@/lib/sanity'
 import { buildOpenGraph } from '@/lib/seo'
 import { PageTransition } from '../page-transition'
@@ -29,6 +30,8 @@ function ArrowRight() {
     </svg>
   )
 }
+
+const AMBITIONBOX_URL = 'https://www.ambitionbox.com/overview/appweave-labs-overview'
 
 const TITLE = 'Careers'
 const DESCRIPTION =
@@ -135,6 +138,27 @@ export default async function CareersPage() {
               </a>
             </div>
           )}
+
+          {/* The badge is a static export from AmbitionBox, so its scores do not
+              update. Replace the file when the ratings on the profile change. */}
+          <a
+            href={AMBITIONBOX_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="rating-badge"
+          >
+            <Image
+              src="/badges/ambitionbox-top-ratings.png"
+              alt="AmbitionBox top 4 category ratings for AppWeave Labs: work-life balance 5.0, skill development 5.0, salary and benefits 5.0, job security 5.0"
+              width={612}
+              height={272}
+              sizes="(max-width: 520px) 100vw, 480px"
+            />
+            <span className="card-cta">
+              See AppWeave Labs on AmbitionBox
+              <ArrowRight />
+            </span>
+          </a>
         </div>
       </main>
     </PageTransition>
