@@ -2145,6 +2145,71 @@ select.field-input {
   max-width: 44rem;
 }
 
+/* AmbitionBox ratings on the careers page. Same width as .empty-state above it. */
+.ratings {
+  max-width: 44rem;
+  margin-top: clamp(2.5rem, 5vw, 4rem);
+}
+
+.ratings-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.25rem 1.5rem;
+  margin-bottom: 1rem;
+}
+
+.ratings-title {
+  font-size: var(--t-title);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+.ratings-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0.75rem;
+}
+
+.rating {
+  display: flex;
+  flex-direction: column-reverse;
+  justify-content: flex-end;
+  gap: 0.35rem;
+  padding: 1.25rem;
+  border-radius: var(--r-md);
+  background: var(--bg-card);
+}
+
+.rating dt {
+  color: var(--text-secondary);
+  font-size: var(--t-meta);
+  line-height: 1.35;
+}
+
+.rating dd {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: var(--t-heading);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+}
+
+.rating dd svg {
+  width: 0.7em;
+  height: 0.7em;
+  color: var(--accent);
+}
+
+@media (max-width: 640px) {
+  .ratings-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
 /* Distinct from .empty-state: "nothing published" and "we could not load it" are
    different facts and must not share copy. */
 .empty-state--error {
