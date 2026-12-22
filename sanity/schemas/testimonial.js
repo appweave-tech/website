@@ -24,6 +24,13 @@ export default {
       description: 'For example: Head of Platform',
     },
     {
+      name: 'authorPhoto',
+      title: 'Author photo',
+      type: 'image',
+      options: { hotspot: true },
+      description: 'Optional. Shown as a small circle, so crop it close to the face.',
+    },
+    {
       name: 'client',
       title: 'Client',
       type: 'reference',

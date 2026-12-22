@@ -3080,6 +3080,15 @@ button,
   font-style: normal;
 }
 
+.voice-photo {
+  display: block;
+  width: 3rem;
+  height: 3rem;
+  margin-bottom: 0.75rem;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
 .voice-name {
   display: block;
   font-size: var(--t-meta);
@@ -3177,6 +3186,10 @@ button,
   .process-grid { grid-template-columns: 1fr; gap: 2.5rem; }
   .voices { flex-direction: column; height: auto; }
   .voice { flex: 1 1 auto; min-height: 15rem; }
+  /* In flow when stacked, so a long quote makes its slice taller instead of
+     being cut off with the author's name. */
+  .voice-inner { position: relative; min-height: 15rem; }
+  .voice-quote { padding-top: 1.25rem; }
   .voice-quote,
   .voice--open .voice-quote { opacity: 1; }
   .voices:hover .voice .voice-quote { opacity: 1; }
