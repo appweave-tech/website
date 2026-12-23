@@ -1,9 +1,13 @@
 import Link from 'next/link'
 import { PageTransition } from '../page-transition'
 import { buildOpenGraph } from '@/lib/seo'
+import { clientsQuery, fetchList, productsQuery } from '@/lib/sanity'
+import { OfficeMap } from './office-map'
+
+export const revalidate = 300
 
 const DESCRIPTION =
-  'AppWeave Labs is a boutique full-stack studio in Bengaluru, incorporated in 2024. Registered details, address, and what we work on.'
+  'AppWeave Labs is a product lab in Bengaluru, incorporated in 2024. We experiment with AI, mobile and data, then ship what works. Offices, registered details and what we build.'
 
 export const metadata = {
   title: 'About',
@@ -30,6 +34,9 @@ const OFFICE = {
   region: 'Karnataka',
   postcode: '560103',
   country: 'India',
+  // Pin for the styled map: Awfis, Prestige Technology Park (Google Maps).
+  lat: 12.9402523,
+  lng: 77.6891438,
 }
 
 /* Registered office, as filed with the MCA. Kept as data so it is written once
@@ -43,8 +50,40 @@ const ADDRESS = {
   country: 'India',
 }
 
-export default function AboutPage() {
+const mapQuery = (a) => [a.line1, a.line2, a.city, a.postcode].join(', ')
+
+/* The lab loop, in the order the work actually happens. */
+const LOOP = [
+  {
+    step: '01',
+    name: 'Experiment',
+    body: 'Start small. A prototype, a model run or a landing page that answers one question in days, not months.',
+  },
+  {
+    step: '02',
+    name: 'Prove',
+    body: 'Put it in front of real users and real data. Keep what moves the number, drop what does not.',
+  },
+  {
+    step: '03',
+    name: 'Ship',
+    body: 'Turn the winner into production software: tested, observable and owned by the people who built it.',
+  },
+]
+
+export default async function AboutPage() {
   const registered = REGISTRATION.filter((r) => r.value)
+  const [{ items: products }, { items: clients }] = await Promise.all([
+    fetchList(productsQuery),
+    fetchList(clientsQuery),
+  ])
+
+  const stats = [
+    { value: '2024', label: 'Incorporated' },
+    { value: 'Bengaluru', label: 'Home base' },
+    products.length > 0 && { value: String(products.length), label: 'Own products' },
+    clients.length > 0 && { value: String(clients.length), label: 'Clients we build for' },
+  ].filter(Boolean)
 
   return (
     <PageTransition>
@@ -54,30 +93,46 @@ export default function AboutPage() {
             <h1 className="section-title">
               Built in Bengaluru, since <span className="mark">2024</span>
             </h1>
-            <p className="section-lede">
-              A boutique full-stack studio. We design, build, and run AI applications, mobile
-              apps, and data platforms, and we stay on after launch.
-            </p>
           </header>
+
+          <dl className="about-stats">
+            {stats.map((s) => (
+              <div key={s.label} className="about-stat">
+                <dt>{s.label}</dt>
+                <dd>{s.value}</dd>
+              </div>
+            ))}
+          </dl>
 
           <div className="about-stack">
             <section className="about-prose">
               <h2 className="about-heading">The short version</h2>
               <p>
                 AppWeave Labs was incorporated in Karnataka in 2024 as a private limited
-                company. We kept the team small on purpose: the people who scope a build are
-                the people who write it, which is why there is nobody between you and the
-                work.
+                company. We run small, fast experiments in AI, mobile and data, and turn the
+                ones that work into production software. The team is small on purpose: the
+                people who run the experiment are the people who ship it.
               </p>
               <p>
-                Today that covers Full-Stack Product Work, AI Engineering, Data Platforms, and
-                Fractional CTO Engagements. We also run our own products alongside client
-                work, which is the fastest way we know to stay honest about what shipping
-                actually costs.
+                Some experiments become our own products, like Spoolfox, Certifico and
+                Portable Monitor. The rest we build for clients: AI apps and agents, React and
+                React Native products, data platforms, and fractional CTO engagements.
+                Running our own products next to client work is the fastest way we know to
+                stay honest about what shipping actually costs.
               </p>
-              {/* TODO: founding story, headcount, and any milestones worth naming.
-                  Left out rather than invented, since none of it is recorded in
-                  this repo and an About page is all factual claims. */}
+
+              <section className="about-section about-section--inline">
+                <h2 className="about-heading">How the lab works</h2>
+                <ol className="about-loop">
+                  {LOOP.map((s) => (
+                    <li key={s.name} className="about-loop-step">
+                      <span className="about-loop-num mono">{s.step}</span>
+                      <h3 className="about-card-title">{s.name}</h3>
+                      <p>{s.body}</p>
+                    </li>
+                  ))}
+                </ol>
+              </section>
             </section>
 
             <div className="about-facts">
@@ -92,9 +147,12 @@ export default function AboutPage() {
                   <br />
                   {OFFICE.country}
                 </address>
-                <a href="mailto:contact@appweave.tech" className="link-inline">
-                  contact@appweave.tech
-                </a>
+                <OfficeMap
+                  lat={OFFICE.lat}
+                  lng={OFFICE.lng}
+                  query={mapQuery(OFFICE)}
+                  label="Awfis, Prestige Tech Park III"
+                />
               </section>
 
               <section className="about-card">
@@ -119,7 +177,6 @@ export default function AboutPage() {
                     </dd>
                   </div>
                 </dl>
-                <p className="about-reg-note">AppWeave Labs Pvt Ltd</p>
               </section>
             </div>
           </div>
@@ -127,6 +184,9 @@ export default function AboutPage() {
           <div className="hero-actions about-cta">
             <Link href="/contact" className="btn btn-accent">
               Start a project
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M5 12h14M13 6l6 6-6 6" />
+              </svg>
             </Link>
           </div>
         </div>
