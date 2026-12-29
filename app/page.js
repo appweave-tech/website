@@ -6,6 +6,7 @@ import {
   productsQuery,
   servicesQuery,
   testimonialsQuery,
+  throwIfConfigured,
   urlFor,
 } from '@/lib/sanity'
 import { PageTransition } from './page-transition'
@@ -16,13 +17,14 @@ import { ProductCard } from './product-card'
    in the background at most every five minutes. */
 export const revalidate = 300
 
-/* Each fetch reports failure separately so a single outage degrades one section
-   rather than emptying the page. */
+/* An outage throws, so visitors keep the last good page instead of one with
+   sections missing. Empty lists are only for running without a Sanity project. */
 async function fetchOrEmpty(query, label) {
   try {
     return await client.fetch(query)
   } catch (error) {
     console.error(`Error fetching ${label}:`, error)
+    throwIfConfigured(error)
     return []
   }
 }
@@ -213,8 +215,8 @@ export default async function HomePage() {
               <span className="hero-word">apps</span>
             </h1>
             <p className="hero-sub">
-              Boutique full-stack development studio. We design, build, and ship AI applications,
-              mobile apps, and data platforms, from MVP to production.
+              AppWeave Labs is a boutique full-stack development studio. We design, build, and
+              ship AI applications, mobile apps, and data platforms, from MVP to production.
             </p>
             <div className="hero-actions">
               <Link href="/contact" className="btn btn-primary">

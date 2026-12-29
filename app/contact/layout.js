@@ -1,7 +1,7 @@
 import { buildOpenGraph } from '@/lib/seo'
 
 const DESCRIPTION =
-  'Get in touch with AppWeave Labs. Tell us about your project and we\'ll get back to you within 24 hours.'
+  'Get in touch with AppWeave Labs. Tell us about your project and we\'ll get back to you within one business day.'
 
 export const metadata = {
   title: 'Contact Us',

@@ -46,7 +46,6 @@ export default function ContactPage() {
     name: '',
     email: '',
     company: '',
-    budget: '',
     message: '',
     honeypot: ''
   })
@@ -101,7 +100,7 @@ export default function ContactPage() {
       if (res.ok) {
         setStatus('sent')
         // Clear only on success, so a failure never costs the visitor their message.
-        setFormData({ name: '', email: '', company: '', budget: '', message: '', honeypot: '' })
+        setFormData({ name: '', email: '', company: '', message: '', honeypot: '' })
         setTouched({})
         setErrors({})
         return
@@ -153,7 +152,7 @@ export default function ContactPage() {
                       value={formData.name}
                       onChange={update('name')}
                       onBlur={blur('name')}
-                      placeholder="Ananya Raghunathan"
+                      placeholder="Your name"
                       autoComplete="name"
                       aria-invalid={invalid('name')}
                       aria-describedby={invalid('name') === 'true' ? 'name-error' : undefined}
@@ -171,7 +170,7 @@ export default function ContactPage() {
                       value={formData.email}
                       onChange={update('email')}
                       onBlur={blur('email')}
-                      placeholder="ananya@northlinedata.in"
+                      placeholder="you@company.com"
                       autoComplete="email"
                       aria-invalid={invalid('email')}
                       aria-describedby={invalid('email') === 'true' ? 'email-error' : undefined}
@@ -182,39 +181,19 @@ export default function ContactPage() {
                   </div>
                 </div>
 
-                <div className="form-row">
-                  <div>
-                    <label className="field-label" htmlFor="company">
-                      Company <span className="field-optional">(optional)</span>
-                    </label>
-                    <input
-                      id="company"
-                      type="text"
-                      className="field-input"
-                      value={formData.company}
-                      onChange={update('company')}
-                      placeholder="Northline Data"
-                      autoComplete="organization"
-                    />
-                  </div>
-                  <div>
-                    <label className="field-label" htmlFor="budget">
-                      Budget range <span className="field-optional">(optional)</span>
-                    </label>
-                    <select
-                      id="budget"
-                      className="field-input"
-                      value={formData.budget}
-                      onChange={update('budget')}
-                    >
-                      <option value="">Select a range</option>
-                      <option value="<5L">Under ₹5L</option>
-                      <option value="5L-10L">₹5L - ₹10L</option>
-                      <option value="10L-25L">₹10L - ₹25L</option>
-                      <option value="25L+">₹25L and above</option>
-                      <option value="not-sure">Not sure yet</option>
-                    </select>
-                  </div>
+                <div>
+                  <label className="field-label" htmlFor="company">
+                    Company <span className="field-optional">(optional)</span>
+                  </label>
+                  <input
+                    id="company"
+                    type="text"
+                    className="field-input"
+                    value={formData.company}
+                    onChange={update('company')}
+                    placeholder="Company name"
+                    autoComplete="organization"
+                  />
                 </div>
 
                 <div>

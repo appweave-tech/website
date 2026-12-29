@@ -1,3 +1,5 @@
+import { sendContactEmail } from '@/lib/contact-email'
+import { sendContactSlack } from '@/lib/contact-slack'
 import { getWriteClient } from '@/lib/sanity'
 
 export const runtime = 'nodejs'
@@ -9,11 +11,8 @@ const LIMITS = {
   name: 120,
   email: 200,
   company: 160,
-  budget: 40,
   message: 5000,
 }
-
-const BUDGETS = new Set(['', '<5L', '5L-10L', '10L-25L', '25L+'])
 
 /* Server-side validation is not a mirror of the client's for convenience. The
    client's version can be bypassed entirely, so this is the real gate. */
@@ -23,7 +22,6 @@ function validate(body) {
   const email = typeof body.email === 'string' ? body.email.trim() : ''
   const message = typeof body.message === 'string' ? body.message.trim() : ''
   const company = typeof body.company === 'string' ? body.company.trim() : ''
-  const budget = typeof body.budget === 'string' ? body.budget.trim() : ''
 
   if (!name) errors.name = 'Please tell us your name.'
   else if (name.length < 2) errors.name = 'Please enter your full name.'
@@ -38,9 +36,8 @@ function validate(body) {
   else if (message.length > LIMITS.message) errors.message = 'Please keep it under 5000 characters.'
 
   if (company.length > LIMITS.company) errors.company = 'That company name is too long.'
-  if (!BUDGETS.has(budget)) errors.budget = 'Pick one of the listed ranges.'
 
-  return { errors, values: { name, email, message, company, budget } }
+  return { errors, values: { name, email, message, company } }
 }
 
 export async function POST(request) {
@@ -72,6 +69,8 @@ export async function POST(request) {
 
   try {
     await writeClient.create({
+      // Keep the prefix: it groups submissions under one ID namespace.
+      _id: `contactSubmission.${crypto.randomUUID()}`,
       _type: 'contactSubmission',
       ...values,
       submittedAt: new Date().toISOString(),
@@ -81,6 +80,10 @@ export async function POST(request) {
     console.error('[contact] failed to store submission:', error)
     return Response.json({ ok: false, reason: 'storage' }, { status: 502 })
   }
+
+  // Awaited because a serverless function can stop once it has responded. Neither
+  // throws, so the visitor sees success whether or not the team was alerted.
+  await Promise.all([sendContactEmail(values), sendContactSlack(values)])
 
   return Response.json({ ok: true }, { status: 201 })
 }

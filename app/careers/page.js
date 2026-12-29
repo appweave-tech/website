@@ -1,4 +1,5 @@
-import { fetchList, careersQuery } from '@/lib/sanity'
+import Link from 'next/link'
+import { fetchList, careersQuery, employerRatingsQuery } from '@/lib/sanity'
 import { buildOpenGraph } from '@/lib/seo'
 import { PageTransition } from '../page-transition'
 
@@ -30,16 +31,21 @@ function ArrowRight() {
   )
 }
 
-const AMBITIONBOX_URL = 'https://www.ambitionbox.com/overview/appweave-labs-overview'
+function Star() {
+  return (
+    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+      <path d="m12 2 3.1 6.3 6.9 1-5 4.9 1.2 6.8-6.2-3.2L5.8 21 7 14.2 2 9.3l6.9-1z" />
+    </svg>
+  )
+}
 
-// Copied by hand from the AmbitionBox profile. Update these when the scores there
-// change: the site must not claim a rating the profile no longer shows.
-const AMBITIONBOX_RATINGS = [
-  { label: 'Work-life balance', score: '5.0' },
-  { label: 'Skill development', score: '5.0' },
-  { label: 'Salary and benefits', score: '5.0' },
-  { label: 'Job security', score: '5.0' },
-]
+const siteList = new Intl.ListFormat('en-US')
+
+// lastChecked is a plain date, which JavaScript reads as midnight UTC. Without the
+// time zone, the first of a month would show as the month before on some servers.
+function formatMonth(date) {
+  return new Date(date).toLocaleDateString('en-US', { month: 'long', year: 'numeric', timeZone: 'UTC' })
+}
 
 const TITLE = 'Careers'
 const DESCRIPTION =
@@ -61,7 +67,10 @@ export async function generateMetadata() {
 }
 
 export default async function CareersPage() {
-  const { items: careers, failed } = await getCareers()
+  const [{ items: careers, failed }, { items: ratings }] = await Promise.all([
+    getCareers(),
+    fetchList(employerRatingsQuery),
+  ])
 
   return (
     <PageTransition>
@@ -69,7 +78,7 @@ export default async function CareersPage() {
         <div className="section-container">
           <header className="section-header">
             <h1 className="section-title">
-              Build your <span className="mark">career</span> at AppWeave
+              Build your <span className="mark">career</span> at AppWeave Labs
             </h1>
             <p className="section-lede">
               We hire people who want to own what they ship. Small team, real products, and no
@@ -123,14 +132,20 @@ export default async function CareersPage() {
                   {job.shortDescription && (
                     <p className="job-body">{job.shortDescription}</p>
                   )}
-                  {/* No per-role detail route exists yet, so applications go straight to email */}
-                  <a
-                    href={`mailto:${job.applyEmail || 'careers@appweave.tech'}?subject=${encodeURIComponent(`Application: ${job.title}`)}`}
-                    className="card-cta"
-                  >
-                    Apply for this role
-                    <ArrowRight />
-                  </a>
+                  {job.slug?.current ? (
+                    <Link href={`/careers/${job.slug.current}`} className="card-cta">
+                      View role and apply
+                      <ArrowRight />
+                    </Link>
+                  ) : (
+                    <a
+                      href={`mailto:${job.applyEmail || 'careers@appweave.tech'}?subject=${encodeURIComponent(`Application: ${job.title}`)}`}
+                      className="card-cta"
+                    >
+                      Apply for this role
+                      <ArrowRight />
+                    </a>
+                  )}
                 </article>
               ))}
             </div>
@@ -147,33 +162,39 @@ export default async function CareersPage() {
             </div>
           )}
 
-          <section className="ratings" aria-labelledby="ratings-title">
-            <div className="ratings-head">
-              <h2 id="ratings-title" className="ratings-title">Rated on AmbitionBox</h2>
-              <a
-                href={AMBITIONBOX_URL}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="link-inline"
-              >
-                See our profile
-                <ArrowRight />
-              </a>
-            </div>
-            <dl className="ratings-grid">
-              {AMBITIONBOX_RATINGS.map(({ label, score }) => (
-                <div key={label} className="rating">
-                  <dt>{label}</dt>
-                  <dd>
-                    {score}
-                    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                      <path d="m12 2 3.1 6.3 6.9 1-5 4.9 1.2 6.8-6.2-3.2L5.8 21 7 14.2 2 9.3l6.9-1z" />
-                    </svg>
-                  </dd>
-                </div>
-              ))}
-            </dl>
-          </section>
+          {/* Hidden until Sanity has at least one rating switched on. */}
+          {ratings.length > 0 && (
+            <section className="ratings" aria-labelledby="ratings-title">
+              <h2 id="ratings-title" className="ratings-title">
+                Rated on {siteList.format(ratings.map((rating) => rating.siteName))}
+              </h2>
+              <div className="ratings-sources">
+                {ratings.map(({ _id, siteName, profileUrl, score, reviewCount, topCategory, lastChecked }) => (
+                  <div key={_id} className="rating-source">
+                    <h3>{siteName}</h3>
+                    <p className="rating-overall">
+                      {score.toFixed(1)}
+                      <Star />
+                    </p>
+                    <p className="rating-note">
+                      {reviewCount
+                        ? `From ${reviewCount} ${reviewCount === 1 ? 'review' : 'reviews'}, as of ${formatMonth(lastChecked)}`
+                        : `As of ${formatMonth(lastChecked)}`}
+                    </p>
+                    {topCategory && (
+                      <p className="rating-top">
+                        Top score: {topCategory.label} {topCategory.score.toFixed(1)}
+                      </p>
+                    )}
+                    <a href={profileUrl} target="_blank" rel="noopener noreferrer" className="link-inline">
+                      See our {siteName} profile
+                      <ArrowRight />
+                    </a>
+                  </div>
+                ))}
+              </div>
+            </section>
+          )}
         </div>
       </main>
     </PageTransition>

@@ -58,6 +58,10 @@ Anyone signed in without one of these roles gets a "No Studio access" page.
 | `AUTH_SECRET`            | 32+ random characters, e.g. `openssl rand -hex 32`            |
 | `AUTH_URL`               | `https://appweave.tech` (keeps the redirect URI exact)        |
 | `SANITY_STUDIO_TOKEN`    | Editor token, used by the Studio and the contact form          |
+| `BREVO_API_KEY`          | For contact form emails, e.g. `your-brevo-api-key`            |
+| `CONTACT_NOTIFY_EMAIL`   | Who gets those emails (default `contact@appweave.tech`)       |
+| `CONTACT_SENDER_EMAIL`   | Sender verified in Brevo (default `noreply@appweave.tech`)    |
+| `CONTACT_SLACK_WEBHOOK_URL` | Slack incoming webhook for contact form alerts. Keep it secret |
 
 Sessions last 8 hours. Signing out of the Studio also signs out of Zitadel.
 

@@ -1,4 +1,4 @@
-import { fetchList, postSlugsQuery, productSlugsQuery, careersQuery } from '@/lib/sanity'
+import { fetchList, postSlugsQuery, productSlugsQuery, careersQuery, careerSlugsQuery } from '@/lib/sanity'
 
 /* Content comes from Sanity. Without this the page is frozen at build time and a
    publish in the Studio never reaches visitors until the next deploy. Regenerate
@@ -20,13 +20,14 @@ export default async function sitemap() {
      condition. Both reverse automatically once documents are published — there is
      no flag to remember to flip.
 
-     On a fetch failure the route is INCLUDED: dropping a URL that really does have
-     content would be a self-inflicted deindexation, and a transient Sanity outage
-     must not rewrite the sitemap. */
-  const [posts, products, careers] = await Promise.all([
+     A Sanity outage must not rewrite the sitemap: the read throws, so Next.js keeps
+     the last good copy. With no project ID the route is INCLUDED, because dropping a
+     URL that really does have content would be a self-inflicted deindexation. */
+  const [posts, products, careers, careerSlugs] = await Promise.all([
     fetchList(postSlugsQuery),
     fetchList(productSlugsQuery),
     fetchList(careersQuery),
+    fetchList(careerSlugsQuery),
   ])
 
   const hasContent = ({ items, failed }) => failed || items.length > 0
@@ -66,5 +67,14 @@ export default async function sitemap() {
       priority: 0.7,
     }))
 
-  return [...staticRoutes, ...blogRoutes, ...productRoutes]
+  const careerRoutes = careerSlugs.items
+    .filter((career) => career.slug)
+    .map((career) => ({
+      url: `${baseUrl}/careers/${career.slug}`,
+      lastModified: career._updatedAt || STATIC_LAST_MODIFIED,
+      changeFrequency: 'monthly',
+      priority: 0.6,
+    }))
+
+  return [...staticRoutes, ...blogRoutes, ...productRoutes, ...careerRoutes]
 }
