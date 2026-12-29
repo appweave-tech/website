@@ -2145,25 +2145,59 @@ select.field-input {
   max-width: 44rem;
 }
 
-/* AmbitionBox ratings on the careers page. Same width as .empty-state above it. */
+/* Employer ratings on the careers page. Same width as .empty-state above it. */
 .ratings {
   max-width: 44rem;
   margin-top: clamp(2.5rem, 5vw, 4rem);
 }
 
-.ratings-head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.25rem 1.5rem;
-  margin-bottom: 1rem;
-}
-
 .ratings-title {
+  margin-bottom: 1rem;
   font-size: var(--t-title);
   font-weight: 600;
   letter-spacing: -0.02em;
+}
+
+/* auto-fit: one site fills the row, two sit side by side, and they stack on a phone. */
+.ratings-sources {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+  gap: 0.75rem;
+}
+
+.rating-source {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 1.25rem;
+  border-radius: var(--r-md);
+  background: var(--bg-card);
+}
+
+.rating-source h3 {
+  font-size: var(--t-body);
+  font-weight: 600;
+}
+
+.rating-overall {
+  margin: 0.75rem 0 0.35rem;
+  font-size: var(--t-section);
+}
+
+.rating-note {
+  color: var(--text-secondary);
+  font-size: var(--t-meta);
+}
+
+.rating-source .link-inline {
+  margin-top: 1.25rem;
+}
+
+.ratings-subtitle {
+  margin: 1.5rem 0 0.75rem;
+  color: var(--text-secondary);
+  font-size: var(--t-meta);
+  font-weight: 500;
 }
 
 .ratings-grid {
@@ -2188,20 +2222,39 @@ select.field-input {
   line-height: 1.35;
 }
 
-.rating dd {
+.rating dd,
+.rating-overall {
   display: flex;
   align-items: center;
   gap: 0.4rem;
-  font-size: var(--t-heading);
   font-weight: 700;
   letter-spacing: -0.02em;
   line-height: 1.1;
 }
 
-.rating dd svg {
+.rating dd {
+  font-size: var(--t-heading);
+}
+
+.rating dd svg,
+.rating-overall svg {
   width: 0.7em;
   height: 0.7em;
   color: var(--accent);
+}
+
+/* A single site fills the row, so its link moves up beside the name. */
+@media (min-width: 641px) {
+  .rating-source:only-child {
+    position: relative;
+  }
+
+  .rating-source:only-child .link-inline {
+    position: absolute;
+    top: 1.25rem;
+    right: 1.25rem;
+    margin-top: 0;
+  }
 }
 
 @media (max-width: 640px) {

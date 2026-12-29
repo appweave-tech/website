@@ -1,4 +1,4 @@
-import { fetchList, careersQuery } from '@/lib/sanity'
+import { fetchList, careersQuery, employerRatingsQuery } from '@/lib/sanity'
 import { buildOpenGraph } from '@/lib/seo'
 import { PageTransition } from '../page-transition'
 
@@ -30,16 +30,21 @@ function ArrowRight() {
   )
 }
 
-const AMBITIONBOX_URL = 'https://www.ambitionbox.com/overview/appweave-labs-overview'
+function Star() {
+  return (
+    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+      <path d="m12 2 3.1 6.3 6.9 1-5 4.9 1.2 6.8-6.2-3.2L5.8 21 7 14.2 2 9.3l6.9-1z" />
+    </svg>
+  )
+}
 
-// Copied by hand from the AmbitionBox profile. Update these when the scores there
-// change: the site must not claim a rating the profile no longer shows.
-const AMBITIONBOX_RATINGS = [
-  { label: 'Work-life balance', score: '5.0' },
-  { label: 'Skill development', score: '5.0' },
-  { label: 'Salary and benefits', score: '5.0' },
-  { label: 'Job security', score: '5.0' },
-]
+const siteList = new Intl.ListFormat('en-US')
+
+// lastChecked is a plain date, which JavaScript reads as midnight UTC. Without the
+// time zone, the first of a month would show as the month before on some servers.
+function formatMonth(date) {
+  return new Date(date).toLocaleDateString('en-US', { month: 'long', year: 'numeric', timeZone: 'UTC' })
+}
 
 const TITLE = 'Careers'
 const DESCRIPTION =
@@ -61,7 +66,11 @@ export async function generateMetadata() {
 }
 
 export default async function CareersPage() {
-  const { items: careers, failed } = await getCareers()
+  const [{ items: careers, failed }, { items: ratings }] = await Promise.all([
+    getCareers(),
+    fetchList(employerRatingsQuery),
+  ])
+  const ratingsWithCategories = ratings.filter((rating) => rating.categoryScores?.length > 0)
 
   return (
     <PageTransition>
@@ -147,33 +156,49 @@ export default async function CareersPage() {
             </div>
           )}
 
-          <section className="ratings" aria-labelledby="ratings-title">
-            <div className="ratings-head">
-              <h2 id="ratings-title" className="ratings-title">Rated on AmbitionBox</h2>
-              <a
-                href={AMBITIONBOX_URL}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="link-inline"
-              >
-                See our profile
-                <ArrowRight />
-              </a>
-            </div>
-            <dl className="ratings-grid">
-              {AMBITIONBOX_RATINGS.map(({ label, score }) => (
-                <div key={label} className="rating">
-                  <dt>{label}</dt>
-                  <dd>
-                    {score}
-                    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                      <path d="m12 2 3.1 6.3 6.9 1-5 4.9 1.2 6.8-6.2-3.2L5.8 21 7 14.2 2 9.3l6.9-1z" />
-                    </svg>
-                  </dd>
+          {/* Hidden until Sanity has at least one rating switched on. */}
+          {ratings.length > 0 && (
+            <section className="ratings" aria-labelledby="ratings-title">
+              <h2 id="ratings-title" className="ratings-title">
+                Rated on {siteList.format(ratings.map((rating) => rating.siteName))}
+              </h2>
+              <div className="ratings-sources">
+                {ratings.map(({ _id, siteName, profileUrl, score, reviewCount, lastChecked }) => (
+                  <div key={_id} className="rating-source">
+                    <h3>{siteName}</h3>
+                    <p className="rating-overall">
+                      {score.toFixed(1)}
+                      <Star />
+                    </p>
+                    <p className="rating-note">
+                      From {reviewCount} {reviewCount === 1 ? 'review' : 'reviews'}, as of{' '}
+                      {formatMonth(lastChecked)}
+                    </p>
+                    <a href={profileUrl} target="_blank" rel="noopener noreferrer" className="link-inline">
+                      See our {siteName} profile
+                      <ArrowRight />
+                    </a>
+                  </div>
+                ))}
+              </div>
+              {ratingsWithCategories.map(({ _id, siteName, categoryScores }) => (
+                <div key={_id}>
+                  <h3 className="ratings-subtitle">{siteName} scores by category</h3>
+                  <dl className="ratings-grid">
+                    {categoryScores.map(({ _key, label, score }) => (
+                      <div key={_key} className="rating">
+                        <dt>{label}</dt>
+                        <dd>
+                          {score.toFixed(1)}
+                          <Star />
+                        </dd>
+                      </div>
+                    ))}
+                  </dl>
                 </div>
               ))}
-            </dl>
-          </section>
+            </section>
+          )}
         </div>
       </main>
     </PageTransition>
