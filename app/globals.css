@@ -1052,11 +1052,37 @@ body::before {
 }
 
 /* Job description page */
+/* Same 1152px container as /careers, so moving between the list and a role
+   keeps the page edges still. Text stays at a readable measure in the left
+   column; the facts and apply box sit in a sticky column on the right. */
+.job-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 340px);
+  gap: clamp(2rem, 5vw, 4.5rem);
+  align-items: start;
+}
+
+.job-main > section:first-child h2 {
+  margin-top: 0;
+}
+
+.job-aside {
+  position: sticky;
+  top: 7rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+@media (max-width: 900px) {
+  .job-layout { grid-template-columns: 1fr; }
+  .job-aside { position: static; }
+}
+
 .job-facts {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 1px;
-  margin-bottom: 3rem;
   background: var(--border);
   border: 1px solid var(--border);
   border-radius: var(--r-lg);
@@ -1085,14 +1111,13 @@ body::before {
 }
 
 .job-apply {
-  margin-top: 3.5rem;
-  padding: 2rem;
+  padding: 1.75rem;
   background: var(--bg-card);
   border-radius: var(--r-lg);
 }
 
 .job-apply h2 {
-  font-size: var(--t-heading);
+  font-size: var(--t-title);
   font-weight: 600;
   letter-spacing: -0.03em;
   margin-bottom: 0.75rem;
