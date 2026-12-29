@@ -1,7 +1,7 @@
 import Link from 'next/link'
 import Image from 'next/image'
 import { notFound } from 'next/navigation'
-import { client, productQuery, productSlugsQuery, productCategoryLabel, urlFor } from '@/lib/sanity'
+import { client, productQuery, productSlugsQuery, productCategoryLabel, urlFor, throwIfConfigured } from '@/lib/sanity'
 import { PageTransition } from '../../page-transition'
 import { ViewTransition } from 'react'
 
@@ -18,6 +18,7 @@ async function getProduct(slug) {
     return product
   } catch (error) {
     console.error('Error fetching product:', error)
+    throwIfConfigured(error)
     return null
   }
 }

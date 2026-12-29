@@ -1,6 +1,6 @@
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
-import { client, careerQuery, careerSlugsQuery } from '@/lib/sanity'
+import { client, careerQuery, careerSlugsQuery, throwIfConfigured } from '@/lib/sanity'
 import { buildOpenGraph } from '@/lib/seo'
 import { PageTransition } from '../../page-transition'
 
@@ -34,6 +34,7 @@ async function getCareer(slug) {
     return await client.fetch(careerQuery, { slug })
   } catch (error) {
     console.error('Error fetching career:', error)
+    throwIfConfigured(error)
     return null
   }
 }

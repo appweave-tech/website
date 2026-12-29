@@ -2,7 +2,7 @@
 
 import Link from 'next/link'
 
-export default function Error({ error, reset }) {
+export default function Error({ error, retry }) {
   return (
     <main id="main" className="state-page">
       <div className="state-inner">
@@ -16,7 +16,7 @@ export default function Error({ error, reset }) {
           <p className="state-ref mono">Reference: {error.digest}</p>
         )}
         <div className="hero-actions">
-          <button onClick={() => reset()} className="btn btn-primary" type="button">
+          <button onClick={() => retry()} className="btn btn-primary" type="button">
             Reload this page
           </button>
           <Link href="/contact" className="link-inline">
