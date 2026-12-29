@@ -213,8 +213,8 @@ export default async function HomePage() {
               <span className="hero-word">apps</span>
             </h1>
             <p className="hero-sub">
-              Boutique full-stack development studio. We design, build, and ship AI applications,
-              mobile apps, and data platforms, from MVP to production.
+              AppWeave Labs is a boutique full-stack development studio. We design, build, and
+              ship AI applications, mobile apps, and data platforms, from MVP to production.
             </p>
             <div className="hero-actions">
               <Link href="/contact" className="btn btn-primary">
