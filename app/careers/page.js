@@ -69,7 +69,7 @@ export default async function CareersPage() {
         <div className="section-container">
           <header className="section-header">
             <h1 className="section-title">
-              Build your <span className="mark">career</span> at AppWeave
+              Build your <span className="mark">career</span> at AppWeave Labs
             </h1>
             <p className="section-lede">
               We hire people who want to own what they ship. Small team, real products, and no
