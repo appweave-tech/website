@@ -72,6 +72,8 @@ export async function POST(request) {
 
   try {
     await writeClient.create({
+      // Keep the prefix: it groups submissions under one ID namespace.
+      _id: `contactSubmission.${crypto.randomUUID()}`,
       _type: 'contactSubmission',
       ...values,
       submittedAt: new Date().toISOString(),
