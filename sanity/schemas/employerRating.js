@@ -29,14 +29,14 @@ export default {
       name: 'reviewCount',
       title: 'Number of reviews',
       type: 'number',
-      description: 'How many reviews or ratings the overall score is based on. For reference, not shown on the careers page.',
+      description: 'How many reviews or ratings the overall score is based on. Shown on the careers page.',
       validation: (Rule) => Rule.required().integer().min(1),
     },
     {
       name: 'categoryScores',
       title: 'Category scores',
       type: 'array',
-      description: 'Optional. For reference, not shown on the careers page.',
+      description: 'Optional. The careers page shows only the highest one. If two tie, it shows the label that comes last in the alphabet.',
       of: [
         {
           type: 'object',

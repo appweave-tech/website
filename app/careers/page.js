@@ -169,14 +169,23 @@ export default async function CareersPage() {
                 Rated on {siteList.format(ratings.map((rating) => rating.siteName))}
               </h2>
               <div className="ratings-sources">
-                {ratings.map(({ _id, siteName, profileUrl, score, lastChecked }) => (
+                {ratings.map(({ _id, siteName, profileUrl, score, reviewCount, topCategory, lastChecked }) => (
                   <div key={_id} className="rating-source">
                     <h3>{siteName}</h3>
                     <p className="rating-overall">
                       {score.toFixed(1)}
                       <Star />
                     </p>
-                    <p className="rating-note">As of {formatMonth(lastChecked)}</p>
+                    <p className="rating-note">
+                      {reviewCount
+                        ? `From ${reviewCount} ${reviewCount === 1 ? 'review' : 'reviews'}, as of ${formatMonth(lastChecked)}`
+                        : `As of ${formatMonth(lastChecked)}`}
+                    </p>
+                    {topCategory && (
+                      <p className="rating-top">
+                        Top score: {topCategory.label} {topCategory.score.toFixed(1)}
+                      </p>
+                    )}
                     <a href={profileUrl} target="_blank" rel="noopener noreferrer" className="link-inline">
                       See our {siteName} profile
                       <ArrowRight />
