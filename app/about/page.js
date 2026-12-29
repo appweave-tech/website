@@ -115,7 +115,7 @@ export default async function AboutPage() {
               </p>
               <p>
                 Some experiments become our own products, like Spoolfox, Certifico and
-                Portable Monitor. The rest we build for clients: AI apps and agents, React and
+                PortableMonitor. The rest we build for clients: AI apps and agents, React and
                 React Native products, data platforms, and fractional CTO engagements.
                 Running our own products next to client work is the fastest way we know to
                 stay honest about what shipping actually costs.

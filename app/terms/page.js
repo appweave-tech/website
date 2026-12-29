@@ -41,7 +41,7 @@ export default function TermsOfService() {
             <p>All content on this website, including text, graphics, logos, and code, is the property of AppWeave Labs Pvt Ltd unless otherwise stated. You may not reproduce or distribute any content without written permission.</p>
 
             <h2>Our products and other sites</h2>
-            <p>This site links to products we run, such as Spoolfox, Certifico and Portable Monitor, and to third-party sites. Those products and sites have their own terms and privacy policies, which apply when you use them. We are not responsible for the content of third-party sites.</p>
+            <p>This site links to products we run, such as Spoolfox, Certifico and PortableMonitor, and to third-party sites. Those products and sites have their own terms and privacy policies, which apply when you use them. We are not responsible for the content of third-party sites.</p>
 
             <h2>Limitation of liability</h2>
             <p>AppWeave Labs shall not be liable for any indirect, incidental, or consequential damages arising from the use of this website or our services beyond what is covered in individual service agreements.</p>
