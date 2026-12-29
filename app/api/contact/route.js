@@ -1,3 +1,4 @@
+import { sendContactEmail } from '@/lib/contact-email'
 import { getWriteClient } from '@/lib/sanity'
 
 export const runtime = 'nodejs'
@@ -81,6 +82,10 @@ export async function POST(request) {
     console.error('[contact] failed to store submission:', error)
     return Response.json({ ok: false, reason: 'storage' }, { status: 502 })
   }
+
+  // Awaited because a serverless function can stop once it has responded. It never
+  // throws, so the visitor sees success whether or not the email went out.
+  await sendContactEmail(values)
 
   return Response.json({ ok: true }, { status: 201 })
 }
