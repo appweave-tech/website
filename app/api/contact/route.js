@@ -1,4 +1,5 @@
 import { sendContactEmail } from '@/lib/contact-email'
+import { sendContactSlack } from '@/lib/contact-slack'
 import { getWriteClient } from '@/lib/sanity'
 
 export const runtime = 'nodejs'
@@ -83,9 +84,9 @@ export async function POST(request) {
     return Response.json({ ok: false, reason: 'storage' }, { status: 502 })
   }
 
-  // Awaited because a serverless function can stop once it has responded. It never
-  // throws, so the visitor sees success whether or not the email went out.
-  await sendContactEmail(values)
+  // Awaited because a serverless function can stop once it has responded. Neither
+  // throws, so the visitor sees success whether or not the team was alerted.
+  await Promise.all([sendContactEmail(values), sendContactSlack(values)])
 
   return Response.json({ ok: true }, { status: 201 })
 }

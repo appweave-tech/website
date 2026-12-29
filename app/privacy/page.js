@@ -38,7 +38,7 @@ export default function PrivacyPolicy() {
             <p>We use the information you provide only to respond to your enquiry, discuss potential projects or consider your application. We do not sell or rent your personal data, and we do not use it for advertising.</p>
 
             <h2>Service providers</h2>
-            <p>We rely on a few providers to run this site, and they process data on our behalf: Netlify (hosting), Cloudflare (network and security), Sanity (stores contact form submissions), Brevo (emails them to our team) and Google (Analytics, and the map on our About page). Each handles data under its own privacy terms.</p>
+            <p>We rely on a few providers to run this site, and they process data on our behalf: Netlify (hosting), Cloudflare (network and security), Sanity (stores contact form submissions), Brevo and Slack (send them to our team) and Google (Analytics, and the map on our About page). Each handles data under its own privacy terms.</p>
 
             <h2>Cookies and analytics</h2>
             <p>We use a single localStorage item to remember your theme preference (dark or light mode).</p>

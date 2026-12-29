@@ -61,6 +61,7 @@ Anyone signed in without one of these roles gets a "No Studio access" page.
 | `BREVO_API_KEY`          | For contact form emails, e.g. `your-brevo-api-key`            |
 | `CONTACT_NOTIFY_EMAIL`   | Who gets those emails (default `contact@appweave.tech`)       |
 | `CONTACT_SENDER_EMAIL`   | Sender verified in Brevo (default `noreply@appweave.tech`)    |
+| `CONTACT_SLACK_WEBHOOK_URL` | Slack incoming webhook for contact form alerts. Keep it secret |
 
 Sessions last 8 hours. Signing out of the Studio also signs out of Zitadel.
 
