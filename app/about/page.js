@@ -7,7 +7,7 @@ import { OfficeMap } from './office-map'
 export const revalidate = 300
 
 const DESCRIPTION =
-  'AppWeave Labs is a product lab in Bengaluru, incorporated in 2024. We experiment with AI, mobile and data, then ship what works. Offices, registered details and what we build.'
+  'AppWeave Labs is a product lab in Bengaluru, incorporated in 2024. We experiment with AI, mobile and data, then ship what works. See our products and offices.'
 
 export const metadata = {
   title: 'About',

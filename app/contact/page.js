@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import { sendGAEvent } from '@next/third-parties/google'
 import { PageTransition } from '../page-transition'
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i
@@ -99,6 +100,8 @@ export default function ContactPage() {
 
       if (res.ok) {
         setStatus('sent')
+        // GA4's standard name for a lead. No form contents are sent.
+        sendGAEvent('event', 'generate_lead', { form: 'contact' })
         // Clear only on success, so a failure never costs the visitor their message.
         setFormData({ name: '', email: '', company: '', message: '', honeypot: '' })
         setTouched({})

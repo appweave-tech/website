@@ -73,7 +73,10 @@ export default function RootLayout({ children }) {
               // India, so local-pack optimisation would be aimed at the wrong
               // audience. areaServed carries the targeting instead.
               "@type": "Organization",
-              "name": "AppWeave Labs Pvt Ltd",
+              "@id": "https://appweave.tech/#organization",
+              "name": SITE_NAME,
+              "legalName": "AppWeave Labs Pvt Ltd",
+              "alternateName": "AppWeave",
               "url": "https://appweave.tech",
               "logo": "https://appweave.tech/logo-dark.svg",
               "email": "contact@appweave.tech",

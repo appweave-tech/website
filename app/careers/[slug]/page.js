@@ -1,7 +1,7 @@
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { client, careerQuery, careerSlugsQuery, throwIfConfigured } from '@/lib/sanity'
-import { buildOpenGraph } from '@/lib/seo'
+import { buildOpenGraph, metaDescription } from '@/lib/seo'
 import { PageTransition } from '../../page-transition'
 
 /* Content comes from Sanity. Without this the page is frozen at build time and a
@@ -11,6 +11,9 @@ export const revalidate = 300
 
 const baseUrl = 'https://appweave.tech'
 const DEFAULT_APPLY_EMAIL = 'careers@appweave.tech'
+
+// Where people in remote roles can be based.
+const REMOTE_COUNTRY = 'India'
 
 const typeLabels = {
   'full-time': 'Full-time',
@@ -57,7 +60,7 @@ export async function generateMetadata({ params }) {
   }
 
   const title = `${job.title} | Careers`
-  const description = job.shortDescription || undefined
+  const description = metaDescription(job.shortDescription)
   const path = `/careers/${slug}`
 
   return {
@@ -146,7 +149,13 @@ export default async function CareerPage({ params }) {
       "sameAs": baseUrl,
       "logo": `${baseUrl}/logo-dark.svg`,
     },
-    ...(isRemote && { "jobLocationType": "TELECOMMUTE" }),
+    /* Google accepts a job without a street address only when it is fully remote
+       AND says where applicants may live. Without the country, remote roles are
+       left out of Google's job results. The page shows the same country. */
+    ...(isRemote && {
+      "jobLocationType": "TELECOMMUTE",
+      "applicantLocationRequirements": { "@type": "Country", "name": REMOTE_COUNTRY },
+    }),
     "url": url,
   }
 
@@ -162,7 +171,7 @@ export default async function CareerPage({ params }) {
 
   const facts = [
     { label: 'Type', value: typeLabels[job.type] || job.type },
-    { label: 'Location', value: job.location },
+    { label: 'Location', value: isRemote && !job.location.includes(REMOTE_COUNTRY) ? `${job.location} (${REMOTE_COUNTRY})` : job.location },
     { label: 'Team', value: job.department },
     { label: 'Compensation', value: job.salaryRange },
   ].filter((fact) => fact.value)

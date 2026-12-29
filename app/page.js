@@ -11,6 +11,7 @@ import {
 } from '@/lib/sanity'
 import { PageTransition } from './page-transition'
 import { ProductCard } from './product-card'
+import { SITE_NAME, SITE_URL } from '@/lib/seo'
 
 /* Content comes from Sanity. Without this the page is frozen at build time and a
    publish in the Studio never reaches visitors until the next deploy. Regenerate
@@ -27,6 +28,17 @@ async function fetchOrEmpty(query, label) {
     throwIfConfigured(error)
     return []
   }
+}
+
+/* Tells Google which site name to print above the result. It is only read from the
+   homepage, so it lives here rather than in the layout. */
+const WEBSITE_SCHEMA = {
+  '@context': 'https://schema.org',
+  '@type': 'WebSite',
+  name: SITE_NAME,
+  alternateName: 'AppWeave',
+  url: `${SITE_URL}/`,
+  publisher: { '@id': `${SITE_URL}/#organization` },
 }
 
 /* Bento spans, in render order, chosen so four services plus the closing strip
@@ -202,6 +214,7 @@ export default async function HomePage() {
   return (
     <PageTransition>
   <main id="main">
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(WEBSITE_SCHEMA).replace(/</g, '\\u003c') }} />
         {/* Hero */}
         <section className="hero">
           <div className="hero-inner">
