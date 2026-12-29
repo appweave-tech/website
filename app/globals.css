@@ -2678,14 +2678,14 @@ button,
 .js-reveal .hero-word:nth-child(4) { animation-delay: 370ms; }
 .js-reveal .hero-word:nth-child(n+5) { animation-delay: 440ms; }
 
-.js-reveal .hero-sub,
+/* .hero-sub is left out on purpose. It is the largest text on a phone, so hiding
+   it for the entrance delays when the page counts as loaded (LCP). It shows with
+   the first paint and the headline and buttons animate around it. */
 .js-reveal .hero-actions {
   opacity: 0;
   animation: hero-rise 700ms var(--ease-out) forwards;
+  animation-delay: 550ms;
 }
-
-.js-reveal .hero-sub     { animation-delay: 460ms; }
-.js-reveal .hero-actions { animation-delay: 550ms; }
 
 /* The underline draws once its own word has settled, so it reads as the last
    beat of the headline rather than as decoration arriving with it. */
