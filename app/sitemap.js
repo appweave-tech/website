@@ -20,9 +20,9 @@ export default async function sitemap() {
      condition. Both reverse automatically once documents are published — there is
      no flag to remember to flip.
 
-     On a fetch failure the route is INCLUDED: dropping a URL that really does have
-     content would be a self-inflicted deindexation, and a transient Sanity outage
-     must not rewrite the sitemap. */
+     A Sanity outage must not rewrite the sitemap: the read throws, so Next.js keeps
+     the last good copy. With no project ID the route is INCLUDED, because dropping a
+     URL that really does have content would be a self-inflicted deindexation. */
   const [posts, products, careers, careerSlugs] = await Promise.all([
     fetchList(postSlugsQuery),
     fetchList(productSlugsQuery),

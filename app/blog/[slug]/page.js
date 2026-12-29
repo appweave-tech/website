@@ -2,7 +2,7 @@ import Link from 'next/link'
 import Image from 'next/image'
 import { notFound } from 'next/navigation'
 import { postCanonical, hostLabel } from '@/lib/seo'
-import { client, postQuery, postSlugsQuery, urlFor } from '@/lib/sanity'
+import { client, postQuery, postSlugsQuery, urlFor, throwIfConfigured } from '@/lib/sanity'
 import { PortableText } from '@portabletext/react'
 import { PageTransition } from '../../page-transition'
 import { ViewTransition } from 'react'
@@ -20,6 +20,7 @@ async function getPost(slug) {
     return post
   } catch (error) {
     console.error('Error fetching post:', error)
+    throwIfConfigured(error)
     return null
   }
 }
