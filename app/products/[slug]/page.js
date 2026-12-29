@@ -2,6 +2,7 @@ import Link from 'next/link'
 import Image from 'next/image'
 import { notFound } from 'next/navigation'
 import { client, productQuery, productSlugsQuery, productCategoryLabel, urlFor, throwIfConfigured } from '@/lib/sanity'
+import { metaDescription } from '@/lib/seo'
 import { PageTransition } from '../../page-transition'
 import { ViewTransition } from 'react'
 
@@ -44,9 +45,7 @@ export async function generateMetadata({ params }) {
   // whatever colour the platform picks.
   const ogImage = product.heroImage ? urlFor(product.heroImage).width(1200).height(630).bg('1b1414').url() : undefined
 
-  /* undefined rather than '': an empty meta description is read as a deliberate
-     blank, whereas omitting the tag lets Google build a snippet from the body. */
-  const description = product.tagline || product.description || undefined
+  const description = metaDescription(product.tagline, product.description)
 
   return {
     title: product.name,
