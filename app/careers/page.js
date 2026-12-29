@@ -1,3 +1,4 @@
+import Link from 'next/link'
 import { fetchList, careersQuery, employerRatingsQuery } from '@/lib/sanity'
 import { buildOpenGraph } from '@/lib/seo'
 import { PageTransition } from '../page-transition'
@@ -131,14 +132,20 @@ export default async function CareersPage() {
                   {job.shortDescription && (
                     <p className="job-body">{job.shortDescription}</p>
                   )}
-                  {/* No per-role detail route exists yet, so applications go straight to email */}
-                  <a
-                    href={`mailto:${job.applyEmail || 'careers@appweave.tech'}?subject=${encodeURIComponent(`Application: ${job.title}`)}`}
-                    className="card-cta"
-                  >
-                    Apply for this role
-                    <ArrowRight />
-                  </a>
+                  {job.slug?.current ? (
+                    <Link href={`/careers/${job.slug.current}`} className="card-cta">
+                      View role and apply
+                      <ArrowRight />
+                    </Link>
+                  ) : (
+                    <a
+                      href={`mailto:${job.applyEmail || 'careers@appweave.tech'}?subject=${encodeURIComponent(`Application: ${job.title}`)}`}
+                      className="card-cta"
+                    >
+                      Apply for this role
+                      <ArrowRight />
+                    </a>
+                  )}
                 </article>
               ))}
             </div>
