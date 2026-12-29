@@ -12,6 +12,7 @@ import {
 import { PageTransition } from './page-transition'
 import { ProductCard } from './product-card'
 import { SITE_NAME, SITE_URL } from '@/lib/seo'
+import { SERVICES } from '@/lib/services'
 
 /* Content comes from Sanity. Without this the page is frozen at build time and a
    publish in the Studio never reaches visitors until the next deploy. Regenerate
@@ -100,6 +101,7 @@ function ServiceCard({ service, index }) {
   const span = BENTO_SPANS[index] || ''
   const isLead = index === 0
   const { chips, items, note } = SERVICE_CAPABILITIES[service.title] || {}
+  const page = SERVICES.find((s) => s.cardTitle === service.title)
 
   return (
     <article className={`bento-card ${span}`}>
@@ -122,6 +124,13 @@ function ServiceCard({ service, index }) {
               <li key={item}>{item}</li>
             ))}
           </ul>
+        )}
+
+        {page && (
+          <Link href={`/services/${page.slug}`} className="link-inline bento-more">
+            {page.name}
+            <ArrowRight />
+          </Link>
         )}
       </div>
       {note && <p className="bento-note">{note}</p>}

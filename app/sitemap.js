@@ -1,4 +1,5 @@
 import { fetchList, homeUpdatedQuery, postSlugsQuery, productSlugsQuery, careersQuery, careerSlugsQuery } from '@/lib/sanity'
+import { SERVICES } from '@/lib/services'
 
 /* Content comes from Sanity. Without this the page is frozen at build time and a
    publish in the Studio never reaches visitors until the next deploy. Regenerate
@@ -19,6 +20,7 @@ const PAGE_UPDATED = {
   terms: '2026-12-23',
   blog: '2026-08-07',
   careers: '2026-12-29',
+  services: '2026-12-29',
 }
 
 /* Both formats are ISO 8601, so they sort as text. */
@@ -72,6 +74,13 @@ export default async function sitemap() {
       priority: 0.7,
     }))
 
+  const serviceRoutes = SERVICES.map(({ slug }) => ({
+    url: `${baseUrl}/services/${slug}`,
+    lastModified: PAGE_UPDATED.services,
+    changeFrequency: 'monthly',
+    priority: 0.9,
+  }))
+
   const productRoutes = products.items
     .filter((product) => product.slug)
     .map((product) => ({
@@ -90,5 +99,5 @@ export default async function sitemap() {
       priority: 0.6,
     }))
 
-  return [...staticRoutes, ...blogRoutes, ...productRoutes, ...careerRoutes]
+  return [...staticRoutes, ...serviceRoutes, ...blogRoutes, ...productRoutes, ...careerRoutes]
 }

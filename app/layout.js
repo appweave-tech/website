@@ -119,11 +119,12 @@ export default function RootLayout({ children }) {
               <img src="/logo-dark.svg" alt="AppWeave Labs" className="logo-img logo-img-dark" />
               <img src="/logo-light.svg" alt="AppWeave Labs" className="logo-img logo-img-light" />
             </Link>
-            {/* About takes the slot Services vacated so the remaining labels keep
-                their order. The /services and /clients routes stay: the hero and
-                the 404 page still link to them, and their anchor-scroll handler
+            {/* Services opens the homepage section, whose cards lead to the pages
+                under /services/. The /services and /clients routes stay: the hero
+                and the 404 page still link to them, and their anchor-scroll handler
                 below still has work to do. */}
             <div className="nav-links" id="navLinks">
+              <Link href="/#services">Services</Link>
               <Link href="/about">About</Link>
               <Link href="/careers">Careers</Link>
               <Link href="/blog">Blog</Link>
@@ -206,6 +207,9 @@ export default function RootLayout({ children }) {
                   var path = location.pathname;
                   links.forEach(function(link) {
                     var href = link.getAttribute('href');
+                    // Services lives on the homepage, but its pages sit under
+                    // /services/ and should light up the same link.
+                    if (href === '/#services') href = '/services/';
                     if (href === path || (href !== '/' && path.startsWith(href))) {
                       link.classList.add('nav-active');
                     } else {
