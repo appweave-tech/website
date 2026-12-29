@@ -9,11 +9,8 @@ const LIMITS = {
   name: 120,
   email: 200,
   company: 160,
-  budget: 40,
   message: 5000,
 }
-
-const BUDGETS = new Set(['', '<5L', '5L-10L', '10L-25L', '25L+'])
 
 /* Server-side validation is not a mirror of the client's for convenience. The
    client's version can be bypassed entirely, so this is the real gate. */
@@ -23,7 +20,6 @@ function validate(body) {
   const email = typeof body.email === 'string' ? body.email.trim() : ''
   const message = typeof body.message === 'string' ? body.message.trim() : ''
   const company = typeof body.company === 'string' ? body.company.trim() : ''
-  const budget = typeof body.budget === 'string' ? body.budget.trim() : ''
 
   if (!name) errors.name = 'Please tell us your name.'
   else if (name.length < 2) errors.name = 'Please enter your full name.'
@@ -38,9 +34,8 @@ function validate(body) {
   else if (message.length > LIMITS.message) errors.message = 'Please keep it under 5000 characters.'
 
   if (company.length > LIMITS.company) errors.company = 'That company name is too long.'
-  if (!BUDGETS.has(budget)) errors.budget = 'Pick one of the listed ranges.'
 
-  return { errors, values: { name, email, message, company, budget } }
+  return { errors, values: { name, email, message, company } }
 }
 
 export async function POST(request) {
