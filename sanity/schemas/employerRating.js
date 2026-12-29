@@ -29,14 +29,14 @@ export default {
       name: 'reviewCount',
       title: 'Number of reviews',
       type: 'number',
-      description: 'How many reviews or ratings the overall score is based on.',
+      description: 'How many reviews or ratings the overall score is based on. For reference, not shown on the careers page.',
       validation: (Rule) => Rule.required().integer().min(1),
     },
     {
       name: 'categoryScores',
       title: 'Category scores',
       type: 'array',
-      description: 'Optional. Leave empty if the site shows no scores by category.',
+      description: 'Optional. For reference, not shown on the careers page.',
       of: [
         {
           type: 'object',

@@ -70,7 +70,6 @@ export default async function CareersPage() {
     getCareers(),
     fetchList(employerRatingsQuery),
   ])
-  const ratingsWithCategories = ratings.filter((rating) => rating.categoryScores?.length > 0)
 
   return (
     <PageTransition>
@@ -163,17 +162,14 @@ export default async function CareersPage() {
                 Rated on {siteList.format(ratings.map((rating) => rating.siteName))}
               </h2>
               <div className="ratings-sources">
-                {ratings.map(({ _id, siteName, profileUrl, score, reviewCount, lastChecked }) => (
+                {ratings.map(({ _id, siteName, profileUrl, score, lastChecked }) => (
                   <div key={_id} className="rating-source">
                     <h3>{siteName}</h3>
                     <p className="rating-overall">
                       {score.toFixed(1)}
                       <Star />
                     </p>
-                    <p className="rating-note">
-                      From {reviewCount} {reviewCount === 1 ? 'review' : 'reviews'}, as of{' '}
-                      {formatMonth(lastChecked)}
-                    </p>
+                    <p className="rating-note">As of {formatMonth(lastChecked)}</p>
                     <a href={profileUrl} target="_blank" rel="noopener noreferrer" className="link-inline">
                       See our {siteName} profile
                       <ArrowRight />
@@ -181,22 +177,6 @@ export default async function CareersPage() {
                   </div>
                 ))}
               </div>
-              {ratingsWithCategories.map(({ _id, siteName, categoryScores }) => (
-                <div key={_id}>
-                  <h3 className="ratings-subtitle">{siteName} scores by category</h3>
-                  <dl className="ratings-grid">
-                    {categoryScores.map(({ _key, label, score }) => (
-                      <div key={_key} className="rating">
-                        <dt>{label}</dt>
-                        <dd>
-                          {score.toFixed(1)}
-                          <Star />
-                        </dd>
-                      </div>
-                    ))}
-                  </dl>
-                </div>
-              ))}
             </section>
           )}
         </div>
