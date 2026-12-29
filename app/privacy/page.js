@@ -32,7 +32,7 @@ export default function PrivacyPolicy() {
             <p>This policy explains how AppWeave Labs Pvt Ltd (&ldquo;AppWeave&rdquo;, &ldquo;we&rdquo;) handles personal data collected through appweave.tech. We process it in line with India&apos;s Digital Personal Data Protection Act, 2023.</p>
 
             <h2>Information we collect</h2>
-            <p>When you use our contact form, we collect your name, email address, company name, budget range and project details. If you email us, for example to apply for a role at careers@appweave.tech, we receive whatever you choose to send, such as your CV. Like most websites, our hosting providers also log standard technical details such as IP address and browser type.</p>
+            <p>When you use our contact form, we collect your name, email address, company name and project details. If you email us, for example to apply for a role at careers@appweave.tech, we receive whatever you choose to send, such as your CV. Like most websites, our hosting providers also log standard technical details such as IP address and browser type.</p>
 
             <h2>How we use your information</h2>
             <p>We use the information you provide only to respond to your enquiry, discuss potential projects or consider your application. We do not sell or rent your personal data, and we do not use it for advertising.</p>

@@ -24,6 +24,8 @@ export default {
       name: 'budget',
       title: 'Budget range',
       type: 'string',
+      // The form no longer asks for this. Kept so older entries still show theirs.
+      hidden: ({ value }) => !value,
     },
     {
       name: 'message',
