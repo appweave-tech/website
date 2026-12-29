@@ -153,7 +153,7 @@ export default function ContactPage() {
                       value={formData.name}
                       onChange={update('name')}
                       onBlur={blur('name')}
-                      placeholder="Ananya Raghunathan"
+                      placeholder="Your name"
                       autoComplete="name"
                       aria-invalid={invalid('name')}
                       aria-describedby={invalid('name') === 'true' ? 'name-error' : undefined}
@@ -171,7 +171,7 @@ export default function ContactPage() {
                       value={formData.email}
                       onChange={update('email')}
                       onBlur={blur('email')}
-                      placeholder="ananya@northlinedata.in"
+                      placeholder="you@company.com"
                       autoComplete="email"
                       aria-invalid={invalid('email')}
                       aria-describedby={invalid('email') === 'true' ? 'email-error' : undefined}
@@ -193,7 +193,7 @@ export default function ContactPage() {
                       className="field-input"
                       value={formData.company}
                       onChange={update('company')}
-                      placeholder="Northline Data"
+                      placeholder="Company name"
                       autoComplete="organization"
                     />
                   </div>
