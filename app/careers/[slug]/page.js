@@ -171,10 +171,10 @@ export default async function CareerPage({ params }) {
 
   return (
     <PageTransition>
-      <main id="main" className="post-page">
+      <main id="main" className="section page-offset">
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jobSchema).replace(/</g, '\\u003c') }} />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema).replace(/</g, '\\u003c') }} />
-        <div className="post-container">
+        <div className="section-container">
           <Link href="/careers" className="back-link" transitionTypes={['nav-back']}>
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
               <path d="M19 12H5M12 19l-7-7 7-7"/>
@@ -195,6 +195,15 @@ export default async function CareerPage({ params }) {
               )}
             </header>
 
+            <div className="job-layout">
+            <div className="post-content job-main">
+              <Section title="What you'll do" items={job.responsibilities} />
+              <Section title="What we're looking for" items={job.requirements} />
+              <Section title="Nice to have" items={job.niceToHave} />
+              <Section title="What you get" items={job.benefits} />
+            </div>
+
+            <aside className="job-aside">
             {facts.length > 0 && (
               <dl className="job-facts">
                 {facts.map(({ label, value }) => (
@@ -205,13 +214,6 @@ export default async function CareerPage({ params }) {
                 ))}
               </dl>
             )}
-
-            <div className="post-content">
-              <Section title="What you'll do" items={job.responsibilities} />
-              <Section title="What we're looking for" items={job.requirements} />
-              <Section title="Nice to have" items={job.niceToHave} />
-              <Section title="What you get" items={job.benefits} />
-            </div>
 
             <section className="job-apply" aria-labelledby="apply-title">
               <h2 id="apply-title">Interested?</h2>
@@ -230,6 +232,8 @@ export default async function CareerPage({ params }) {
                 <ArrowRight />
               </a>
             </section>
+            </aside>
+            </div>
           </article>
         </div>
       </main>
